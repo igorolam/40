@@ -1,0 +1,153 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`reportModel: BiDi guarantees, copy and determinism > reportModel: clinical summary text is snapshot-locked (he + en) 1`] = `
+"יומן תיעוד אישי — סיכום לקראת הפגישה הרפואית
+## יומן תיעוד אישי — סיכום לקראת הפגישה הרפואית
+תקופה: 18/09/2026–16/12/2026 (90 ימים)
+נוצר בתאריך 16/12/2026 · ימים עם תיעוד: 90 מתוך 90
+גיל: כ־52 (שנת לידה 1974)
+וסת אחרונה: 02/03/2026
+רחם: יש
+אמצעי מניעה הורמונלי: לא נרשם
+תיעוד אישי של הנתונים שרשמת. המסמך אינו מהווה אבחנה רפואית או המלצת מינון.
+## טיפול הורמונלי ותכשירים נוכחיים
+- Oestrogel — אסטרוגן · 2 לחיצות · ג'ל · כל יום · מאז 20/10/2026
+- Utrogestan — פרוגסטוגן · 100 mg · כמוסה · מחזורי · ימים 1–12 בכל חודש קלנדרי · מאז 01/06/2026
+- Androfeme — טסטוסטרון · 1/8 שפופרת · קרם · כל יום · מאז 01/11/2026
+שינויי מינון בתקופה
+תאריך | תכשיר | שינוי | מינון
+20/10/2026 | Oestrogel | שינוי מינון | 2 לחיצות
+01/11/2026 | Androfeme | התחלה | 1/8 שפופרת
+## תסמינים עיקריים: תחילת התקופה וסופה
+תסמין | 28 הימים הראשונים | 28 הימים האחרונים
+גלי חום (בעירה מבפנים) | 1.4 (n=28) | 1.3 (n=28)
+שינה נקטעת בלילה | 2.0 (n=28) | 1.0 (n=28)
+ערפל מוחי וקושי להתרכז | 1.7 (n=28) | 1.6 (n=28)
+ממוצע החומרה שנרשמה, סולם 0–3 (0 ללא · 1 קל · 2 בינוני · 3 חמור); n = מספר הימים שנרשמו. הושוו: 18/09/2026–15/10/2026 ו־19/11/2026–16/12/2026.
+## יומן דימום
+ימים עם דימום שנרשם: 9 (מתוכם הכתמה: 2)
++ יום דימום מוקדם נוסף בטווח
+תאריך | דימום | קרישים / כאב | הקשר (לפי תאריכי הטיפול שנרשמו)
+30/09/2026 | כבד | כאב: קל | בתוך 180 הימים הראשונים מתחילת טיפול הורמונלי מערכתי
+יותר מ־90 ימים מהשינוי האחרון במינון או בתכשיר הטיפול ההורמונלי המערכתי
+11/10/2026 | הכתמה | קרישים · כאב: בינוני | בתוך 180 הימים הראשונים מתחילת טיפול הורמונלי מערכתי
+יותר מ־90 ימים מהשינוי האחרון במינון או בתכשיר הטיפול ההורמונלי המערכתי
+22/10/2026 | קל | כאב: חמור | בתוך 180 הימים הראשונים מתחילת טיפול הורמונלי מערכתי
+בתוך 90 ימים משינוי מינון או תכשיר בטיפול ההורמונלי המערכתי
+02/11/2026 | בינוני | קרישים | בתוך 180 הימים הראשונים מתחילת טיפול הורמונלי מערכתי
+בתוך 90 ימים משינוי מינון או תכשיר בטיפול ההורמונלי המערכתי
+13/11/2026 | כבד | כאב: קל | בתוך 180 הימים הראשונים מתחילת טיפול הורמונלי מערכתי
+בתוך 90 ימים משינוי מינון או תכשיר בטיפול ההורמונלי המערכתי
+24/11/2026 | הכתמה | קרישים · כאב: בינוני | בתוך 180 הימים הראשונים מתחילת טיפול הורמונלי מערכתי
+בתוך 90 ימים משינוי מינון או תכשיר בטיפול ההורמונלי המערכתי
+05/12/2026 | קל | כאב: חמור | יותר מ־180 ימים מתחילת טיפול הורמונלי מערכתי
+בתוך 90 ימים משינוי מינון או תכשיר בטיפול ההורמונלי המערכתי
+16/12/2026 | בינוני | קרישים | יותר מ־180 ימים מתחילת טיפול הורמונלי מערכתי
+בתוך 90 ימים משינוי מינון או תכשיר בטיפול ההורמונלי המערכתי
+## שינה ונטילת הטיפול
+יקיצות לילה — ממוצע שבועי (n = לילות שנרשמו)
+- 18/09/2026: 1.9 (n=7)
+- 25/09/2026: 1.9 (n=7)
+- 02/10/2026: 2.3 (n=7)
+- 09/10/2026: 2.3 (n=7)
+- 16/10/2026: 1.7 (n=7)
+- 23/10/2026: 1.6 (n=7)
+- 30/10/2026: 2.4 (n=7)
+- 06/11/2026: 1.4 (n=7)
+- 13/11/2026: 2.7 (n=7)
+- 20/11/2026: 1.6 (n=7)
+- 27/11/2026: 1.6 (n=7)
+- 04/12/2026: 1.6 (n=7)
+- 11/12/2026: 3.2 (n=6)
+התעוררות בסביבות 3 לפנות בוקר: 30 מתוך 90 לילות שנענו
+נטילת הטיפול, כפי שנרשמה
+תכשיר | נלקח (כולל מאוחר מהרגיל) | לא נלקח | המדבקה נפלה | ימים שנרשמו
+Oestrogel | 67% | 11 | 19 | 90
+Utrogestan | 68% | 17 | 12 | 90
+Androfeme | 67% | 20 | 10 | 90
+## ההערות שלי לפגישה
+תוצאות בדיקות קודמות (כפי שרשמתי)
+FSH 48 (מרץ 2026), ויטמין D 22
+תרופות נוספות ורקע רפואי
+אלטרוקסין 50 mcg כל בוקר
+השאלות שלי
+1. האם כדאי לבדוק שוב את ה־FSH?
+2. מה לגבי שינה — האם הפרוגסטוגן בערב עדיף?
+התייעצי עם הצוות הרפואי שלך בכל דימום לא צפוי או מדאיג."
+`;
+
+exports[`reportModel: BiDi guarantees, copy and determinism > reportModel: clinical summary text is snapshot-locked (he + en) 2`] = `
+"Personal health log — summary for my appointment
+## Personal health log — summary for my appointment
+Period: 18/09/2026–16/12/2026 (90 days)
+Created 16/12/2026 · Days with a check-in: 90 of 90
+Age: about 52 (born 1974)
+Last menstrual period: 02/03/2026
+Uterus: Yes
+Hormonal contraception: Not recorded
+A factual log of what you recorded. It does not diagnose or give dose advice.
+## Current hormone therapy and products
+- Oestrogel — Estrogen · 2 pumps · Gel · Daily · since 20/10/2026
+- Utrogestan — Progestogen · 100 mg · Capsule · Cyclical · Days 1–12 of each calendar month · since 01/06/2026
+- Androfeme — Testosterone · 1/8 tube · Cream · Daily · since 01/11/2026
+Dose changes in this period
+Date | Product | Change | Dose
+20/10/2026 | Oestrogel | Dose changed | 2 pumps
+01/11/2026 | Androfeme | Started | 1/8 tube
+## Main symptoms: start and end of the period
+Symptom | First 28 days | Last 28 days
+Hot flushes / flashes | 1.4 (n=28) | 1.3 (n=28)
+Broken sleep | 2.0 (n=28) | 1.0 (n=28)
+Brain fog & trouble focusing | 1.7 (n=28) | 1.6 (n=28)
+Average logged severity, scale 0–3 (0 None · 1 Mild · 2 Moderate · 3 Severe); n = days logged. Compared: 18/09/2026–15/10/2026 and 19/11/2026–16/12/2026.
+## Bleeding log
+Days with bleeding logged: 9 (spotting: 2)
++ 1 earlier bleeding day in range
+Date | Bleeding | Clots / pain | Context (from logged therapy dates)
+30/09/2026 | Heavy | Pain: Mild | Within the first 180 days after starting systemic hormone therapy
+More than 90 days after the last systemic dose or form change
+11/10/2026 | Spotting | Clots · Pain: Moderate | Within the first 180 days after starting systemic hormone therapy
+More than 90 days after the last systemic dose or form change
+22/10/2026 | Light | Pain: Severe | Within the first 180 days after starting systemic hormone therapy
+Within 90 days after a systemic dose or form change
+02/11/2026 | Medium | Clots | Within the first 180 days after starting systemic hormone therapy
+Within 90 days after a systemic dose or form change
+13/11/2026 | Heavy | Pain: Mild | Within the first 180 days after starting systemic hormone therapy
+Within 90 days after a systemic dose or form change
+24/11/2026 | Spotting | Clots · Pain: Moderate | Within the first 180 days after starting systemic hormone therapy
+Within 90 days after a systemic dose or form change
+05/12/2026 | Light | Pain: Severe | More than 180 days after starting systemic hormone therapy
+Within 90 days after a systemic dose or form change
+16/12/2026 | Medium | Clots | More than 180 days after starting systemic hormone therapy
+Within 90 days after a systemic dose or form change
+## Sleep and taking therapy
+Night wakings — weekly average (n = nights logged)
+- 18/09/2026: 1.9 (n=7)
+- 25/09/2026: 1.9 (n=7)
+- 02/10/2026: 2.3 (n=7)
+- 09/10/2026: 2.3 (n=7)
+- 16/10/2026: 1.7 (n=7)
+- 23/10/2026: 1.6 (n=7)
+- 30/10/2026: 2.4 (n=7)
+- 06/11/2026: 1.4 (n=7)
+- 13/11/2026: 2.7 (n=7)
+- 20/11/2026: 1.6 (n=7)
+- 27/11/2026: 1.6 (n=7)
+- 04/12/2026: 1.6 (n=7)
+- 11/12/2026: 3.2 (n=6)
+Woke around 3 a.m.: 30 of 90 nights answered
+Taking therapy, as logged
+Product | Taken (incl. later than usual) | Not taken | Patch came off | Days logged
+Oestrogel | 67% | 11 | 19 | 90
+Utrogestan | 68% | 17 | 12 | 90
+Androfeme | 67% | 20 | 10 | 90
+## My notes for the appointment
+Previous test results (as I noted them)
+FSH 48 (March 2026), vitamin D 22
+Other medications and medical history
+Eltroxin 50 mcg every morning
+My questions
+1. Should my FSH be checked again?
+2. Is taking the progestogen in the evening better for sleep?
+Consult your clinician for any unexpected or concerning bleeding"
+`;

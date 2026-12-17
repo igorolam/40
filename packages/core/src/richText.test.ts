@@ -16,6 +16,10 @@ describe("richText: LTR isolation of tokens and numeric ranges (ADR-004 §3, M3-
     ["תקופה: 18/09/2026–16/12/2026 (90 ימים)", ["18/09/2026–16/12/2026", "90"]],
     ["נלקח 86% מהימים", ["86%"]],
     ["Oestrogel 1.5 pumps", ["Oestrogel 1.5 pumps"]],
+    // a numeric range is always its own isolate, also inside Latin text (preview <bdi dir="ltr">0–3</bdi>, M3-D7)
+    ["scale 0–3 (0 None", ["scale", "0–3", "0 None"]],
+    ["Days 15–26 of my cycle", ["Days", "15–26", "of my cycle"]],
+    ["Period: 18/09/2026–16/12/2026 (90 days)", ["Period", "18/09/2026–16/12/2026", "90 days"]],
   ])("richText: %j isolates %j", (input, expected) => {
     const rt = isolateLtrRuns(input);
     expect(ltrTexts(rt)).toEqual(expected);

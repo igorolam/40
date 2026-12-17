@@ -21,3 +21,5 @@ export * from "./presets.ts";
 export * from "./dose.ts";
 export * from "./schedule.ts";
 export * from "./checkIn.ts";
+export * from "./richText.ts";
+export * from "./reportModel.ts";

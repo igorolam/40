@@ -124,8 +124,11 @@ test("@pdf-content G3-5 Hebrew PDF text layer carries the disclaimer, footer and
   await page.reload();
   await openReport(page, "he", "90d");
   const { file } = await downloadPdf(page, "he", info, "content-he");
-  const text = pdfText(file).replace(/\s+/g, " ");
-  for (const key of ["report.section.bleeding", "report.bleeding.head.window"]) expect(text).toContain(L("he", key));
+  // The text layer is visual-order/untagged (ADR-004 §6): Poppler re-applies BiDi and wraps lines in embedding
+  // controls, and mirrored brackets come back swapped. Compare without controls and brackets; words must match.
+  const norm = (s: string) => s.replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069()]/g, "").replace(/\s+/g, " ");
+  const text = norm(pdfText(file));
+  for (const key of ["report.section.bleeding", "report.bleeding.head.window"]) expect(text).toContain(norm(L("he", key)));
   for (const word of ["אינו", "מהווה", "אבחנה", "התייעצי", "מדאיג"]) expect(text).toContain(word);
 });
 

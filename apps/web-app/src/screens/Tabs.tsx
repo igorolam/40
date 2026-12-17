@@ -3,7 +3,8 @@ import type { UserProfile } from "@app/core";
 import { useT } from "../ui/i18n.tsx";
 import { Today } from "./Today.tsx";
 import { Hrt } from "./Hrt.tsx";
-import { ReportPlaceholder, VaultPlaceholder } from "./Placeholders.tsx";
+import { Report } from "./Report.tsx";
+import { VaultPlaceholder } from "./Placeholders.tsx";
 
 export type TabId = "today" | "hrt" | "report" | "vault";
 const TABS: readonly TabId[] = ["today", "hrt", "report", "vault"];
@@ -23,7 +24,7 @@ export function Tabs({ profile }: { profile: UserProfile }) {
       <main className="flex flex-1 flex-col gap-6 pb-32">
         {tab === "today" && <Today profile={profile} />}
         {tab === "hrt" && <Hrt profile={profile} />}
-        {tab === "report" && <ReportPlaceholder />}
+        {tab === "report" && <Report profile={profile} />}
         {tab === "vault" && <VaultPlaceholder />}
       </main>
       <nav aria-label={t("nav.label")} className="fixed inset-x-0 bottom-0 border-t border-decor bg-raised pb-[env(safe-area-inset-bottom)]">

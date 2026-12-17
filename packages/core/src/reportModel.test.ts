@@ -236,7 +236,8 @@ describe("reportModel: top-3 symptoms baseline vs current with n", () => {
     expect(note).toBe(
       "Average logged severity, scale 0–3 (0 None · 1 Mild · 2 Moderate · 3 Severe); n = days logged. Compared: 17/11/2026–14/12/2026 and 19/11/2026–16/12/2026.",
     );
-    expect(blocksOf(m, "symptoms", "para")[0]!.text.filter((s) => s.iso === "ltr").map((s) => s.text)).toContain("0–3");
+    const heNote = blocksOf(buildReportModel({ ...base, locale: "he" }), "symptoms", "para")[0]!.text;
+    expect(heNote.filter((s) => s.iso === "ltr").map((s) => s.text)).toContain("0–3");
   });
   it("reportModel: no tracked symptoms -> calm factual line, no table", () => {
     const base = baseReportInput("en");
@@ -355,6 +356,27 @@ describe("reportModel: night wakings, 3 a.m. and adherence", () => {
   });
 });
 
+describe("reportModel: product names and adherence rows (1-page truncation)", () => {
+  it("reportModel: product names in tables are shortened to 32 graphemes (full names stay in the product list)", () => {
+    expect(REPORT_LIMITS.tableNameGraphemes).toBe(32);
+    const m = buildReportModel(stressReportInput("en"));
+    const timelineNames = blocksOf(m, "regimen", "table")[0]!.rows.map((r) => pt(r[1]!));
+    for (const n of timelineNames) {
+      expect(countGraphemes(n)).toBeLessThanOrEqual(33);
+      expect(n.endsWith("…")).toBe(true);
+    }
+    expect(blocksOf(m, "regimen", "list")[0]!.items[0]![0]!.text).toHaveLength(80);
+    const base = buildReportModel(baseReportInput("en"));
+    expect(blocksOf(base, "sleep_adherence", "table")[0]!.rows.map((r) => pt(r[0]!))).toEqual(["Oestrogel", "Utrogestan", "Androfeme"]);
+  });
+  it("reportModel: at most 6 adherence rows, then '+ X more products'", () => {
+    expect(REPORT_LIMITS.adherenceRows).toBe(6);
+    const m = buildReportModel(stressReportInput("en"));
+    expect(blocksOf(m, "sleep_adherence", "table")[0]!.rows).toHaveLength(6);
+    expect(sectionText(m, "sleep_adherence")).toContain("+ 2 more products");
+  });
+});
+
 describe("reportModel: notes and questions (deterministic 1-page truncation)", () => {
   it("reportModel: lab notes, other meds/history (user free text, dir=auto) and up to 3 questions", () => {
     const m = buildReportModel(baseReportInput("he"));
@@ -382,7 +404,8 @@ describe("reportModel: notes and questions (deterministic 1-page truncation)", (
     const [labs, meds] = blocksOf(m, "notes", "para");
     for (const p of [labs!, meds!]) {
       expect(p.text[0]!.iso).toBe("auto");
-      expect(countGraphemes(p.text[0]!.text)).toBe(301); // 300 + "…"
+      expect(countGraphemes(p.text[0]!.text)).toBeLessThanOrEqual(301); // <= 300 (trailing space trimmed) + "…"
+      expect(countGraphemes(p.text[0]!.text)).toBeGreaterThan(290);
       expect(p.text[0]!.text.endsWith("…")).toBe(true);
       expect(pt(p.text)).toContain(messages.he["report.notes.shortened"]);
     }

@@ -13,6 +13,7 @@ import {
   classifyStorageError,
   getCheckIn,
   getProfile,
+  listCheckInsBetween,
   listDoseEvents,
   listRegimenItems,
   openVaultDb,
@@ -36,6 +37,8 @@ export interface Vault {
   updateItem(item: HrtRegimenItem): Promise<boolean>;
   appendEvent(e: DoseChangeEvent): Promise<boolean>;
   loadCheckIn(date: string): Promise<DailyCheckIn | null>;
+  /** Check-ins with `from <= date <= to` (civil keys), sorted by date. Empty if the database is not open. */
+  loadCheckInsBetween(from: string, to: string): Promise<DailyCheckIn[]>;
   /** Throws on failure (the autosaver keeps the value and retries). */
   saveCheckIn(c: DailyCheckIn): Promise<void>;
   reportIssue(e: unknown): void;
@@ -100,6 +103,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
   const clearIssue = useCallback(() => setStorageIssue(null), []);
   // Stable identities: the Today autosaver captures these once.
   const loadCheckIn = useCallback(async (date: string) => (dbRef.current ? getCheckIn(dbRef.current, date) : null), []);
+  const loadCheckInsBetween = useCallback(async (from: string, to: string) => (dbRef.current ? listCheckInsBetween(dbRef.current, from, to) : []), []);
   const saveCheckIn = useCallback(async (c: DailyCheckIn) => {
     if (!dbRef.current) throw new Error("database not open");
     await putCheckIn(dbRef.current, c);
@@ -135,11 +139,12 @@ export function VaultProvider({ children }: { children: ReactNode }) {
       updateItem: (item) => guarded((db) => updateRegimenItem(db, item)),
       appendEvent: (e) => guarded((db) => appendDoseEvent(db, e)),
       loadCheckIn,
+      loadCheckInsBetween,
       saveCheckIn,
       reportIssue,
       clearIssue,
     }),
-    [status, profile, items, events, versionChanged, storageIssue, guarded, reportIssue, clearIssue, loadCheckIn, saveCheckIn],
+    [status, profile, items, events, versionChanged, storageIssue, guarded, reportIssue, clearIssue, loadCheckIn, loadCheckInsBetween, saveCheckIn],
   );
   return <VaultContext.Provider value={value}>{children}</VaultContext.Provider>;
 }

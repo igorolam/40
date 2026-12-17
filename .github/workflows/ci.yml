@@ -41,6 +41,8 @@ jobs:
       - run: pnpm size
       - name: Install Playwright browsers (explicit; not an install script)
         run: pnpm --filter @app/web-app exec playwright install --with-deps chromium firefox webkit
+      - name: Poppler (pdftotext/pdfinfo/pdftoppm for the M3 PDF e2e checks)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
       - name: E2E (chromium + firefox + webkit)
         env:
           PW_ALL_BROWSERS: "1"

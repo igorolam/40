@@ -11,6 +11,8 @@ import {
   type UserProfile,
   type VaultSnapshot,
   byCreatedAt,
+  compareCivil,
+  isCivilDate,
 } from "@app/core";
 import type { z } from "zod";
 import type { VaultDb } from "./db.ts";
@@ -116,4 +118,11 @@ export async function readSnapshot(db: VaultDb): Promise<VaultSnapshot> {
     doseEvents: await db.doseEvents.toArray(),
     checkIns: await db.checkIns.toArray(),
   }));
+}
+
+/** Check-ins with `from <= date <= to` (civil dates, inclusive), oldest first — the Doctor Report period. */
+export async function listCheckInsBetween(db: VaultDb, from: string, to: string): Promise<DailyCheckIn[]> {
+  if (!isCivilDate(from) || !isCivilDate(to)) throw new RangeError(`invalid civil date range ${from}..${to}`);
+  if (compareCivil(from, to) > 0) throw new RangeError(`inverted range ${from}..${to}`);
+  return db.checkIns.where("date").between(from, to, true, true).toArray();
 }

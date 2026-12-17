@@ -134,5 +134,7 @@ export function maybeRenderPreview(file: string, name: string) {
   mkdirSync(out, { recursive: true });
   writeFileSync(`${out}${name}.pdf`, readFileSync(file));
   execFileSync("pdftoppm", ["-png", "-r", "110", "-singlefile", file, `${out}${name}`]);
-  execFileSync("pdftoppm", ["-png", "-r", "110", "-gray", "-singlefile", file, `${out}${name}-grayscale`]);
+  // G3-6 (screen part): the page is drawn in grayscale only, so a grayscale render is byte-identical to the colour one.
+  execFileSync("pdftoppm", ["-png", "-r", "110", "-gray", "-singlefile", file, `${file}-grayscale`]);
+  if (!readFileSync(`${out}${name}.png`).equals(readFileSync(`${file}-grayscale.png`))) throw new Error(`${name}: grayscale render differs from colour render`);
 }
