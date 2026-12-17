@@ -1,11 +1,11 @@
 {
   "meta": {
-    "home": { "title": "{brand} — hormone therapy & symptom log for your doctor", "description": "A private log for perimenopause, menopause and hormone therapy: 5 seconds a day, one A4 page for your doctor. No account, no tracking — your data stays on your phone." },
+    "home": { "title": "{brand} — hormone therapy & symptom log for your doctor", "description": "A private log for perimenopause, menopause and HRT: 5 seconds a day, one A4 page for your doctor. No account, no tracking — your data stays on your phone." },
     "privacy": { "title": "Privacy Policy — {brand}", "description": "What {brand} processes (almost nothing): your log stays on your device, the website sets no cookies, and license emails are used once, in memory only." },
     "terms": { "title": "Terms of Use — {brand}", "description": "Terms of use for {brand}: for adults 18+, a factual personal log that does not diagnose or give medical advice, with an offline license." },
     "refund": { "title": "30-Day Refund Policy — {brand}", "description": "Full refund within 30 days of purchase, no questions asked. Offline licenses keep working after a refund because they cannot be revoked remotely." }
   },
-  "nav": { "skip": "Skip to content", "home": "{brand} home", "langSwitch": "עברית", "langSwitchLabel": "האתר בעברית" },
+  "nav": { "skip": "Skip to content", "home": "{brand} home", "langSwitch": "עברית", "langSwitchLabel": "האתר בשפה עברית" },
   "hero": {
     "eyebrow": "A private log for perimenopause, menopause and hormone therapy (HRT/MHT)",
     "title": "Feel like yourself again",

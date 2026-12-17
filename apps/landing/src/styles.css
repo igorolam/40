@@ -1,0 +1,22 @@
+@import "tailwindcss";
+/* Same local Heebo WOFF2 + calm tokens as the app (single source; no CDN fonts, ADR-001/ADR-008). */
+@import "../../web-app/src/styles/fonts.css";
+@import "../../web-app/src/styles/tokens.css";
+
+@theme inline {
+  --font-sans: "Heebo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-sage: var(--accent);
+  --color-sage-strong: var(--accent-strong);
+  --color-on-sage: var(--on-accent-strong);
+  --color-field: var(--border-input);
+  --color-decor: var(--border-decor);
+}
+
+html { background: var(--surface); color: var(--text); }
+body { margin: 0; font-family: var(--font-sans); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+summary { list-style-position: inside; }

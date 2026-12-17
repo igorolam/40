@@ -51,3 +51,51 @@ function scanDist(distDir: string, needles: readonly string[]): string[] {
   walk(distDir);
   return hits;
 }
+
+/** True for kids reserved for dev/test key material (never valid in BUNDLED_PUBLIC_KEYS). */
+const NON_PROD_KID = /^(dev|e2e|test)-/;
+const isKey32 = (b64: string) => /^[A-Za-z0-9+/]{43}=$/.test(b64) && Buffer.from(b64, "base64").length === 32;
+
+/**
+ * M5-D2 production key guard (parallel to the brand guard). Every production-mode build must ship >= 1 real production
+ * verification key in BUNDLED_PUBLIC_KEYS, unless ALLOW_EMPTY_PROD_KEYS=true (pre-launch staging only). Dev/e2e kids
+ * and the dev-k1 key material are refused in BUNDLED_PUBLIC_KEYS outright, whatever the flag says.
+ */
+export function assertProductionLicenseKeys(o: { readonly isProduction: boolean; readonly allowEmptyProdKeys: boolean; readonly keys: Readonly<Record<string, string>> }): void {
+  if (!o.isProduction) return;
+  const devValues = new Set(Object.values(DEV_PUBLIC_KEYS));
+  for (const [kid, pk] of Object.entries(o.keys)) {
+    if (NON_PROD_KID.test(kid) || devValues.has(pk)) throw new Error(`[license-key-guard] BUNDLED_PUBLIC_KEYS must not contain dev/test key '${kid}'.`);
+    if (!isKey32(pk)) throw new Error(`[license-key-guard] BUNDLED_PUBLIC_KEYS['${kid}'] is not a 32-byte base64 Ed25519 public key.`);
+  }
+  if (Object.keys(o.keys).length === 0 && !o.allowEmptyProdKeys) {
+    throw new Error(
+      "[license-key-guard] Production build refused: BUNDLED_PUBLIC_KEYS has 0 production keys, so no license could ever " +
+        "be verified. Run the Production Key Ceremony (docs/RENAME_AND_WIRE_CHECKLIST.md §7), or set ALLOW_EMPTY_PROD_KEYS=true " +
+        "for pre-launch staging builds only.",
+    );
+  }
+}
+
+/**
+ * M5-D2 agent call 2: ephemeral e2e PUBLIC keys for staging builds (`STAGING_EXTRA_LICENSE_KEYS`, JSON `{ "e2e-…": base64 }`).
+ * Refused in any build without dev keys (every real production build), for non-`e2e-` kids and for bad key material.
+ */
+export function parseStagingExtraKeys(raw: string | undefined, o: { readonly devKeysAllowed: boolean }): Readonly<Record<string, string>> {
+  if (raw === undefined || raw.trim() === "") return {};
+  if (!o.devKeysAllowed) throw new Error("[license-key-guard] STAGING_EXTRA_LICENSE_KEYS is refused in builds without dev keys (production).");
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error("[license-key-guard] STAGING_EXTRA_LICENSE_KEYS is not valid JSON.");
+  }
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("[license-key-guard] STAGING_EXTRA_LICENSE_KEYS must be a JSON object.");
+  const out: Record<string, string> = {};
+  for (const [kid, pk] of Object.entries(parsed)) {
+    if (!/^e2e-[a-z0-9-]{1,28}$/.test(kid)) throw new Error(`[license-key-guard] staging extra kid '${kid}' must start with 'e2e-'.`);
+    if (typeof pk !== "string" || !isKey32(pk)) throw new Error(`[license-key-guard] staging extra key '${kid}' is not a 32-byte base64 public key.`);
+    out[kid] = pk;
+  }
+  return Object.freeze(out);
+}

@@ -12,6 +12,10 @@ export interface BrandConfig {
   readonly supportEmail: string;
   /** ADR-007: how a key is obtained. `license_only` = keys are issued out of band and pasted / opened via link. */
   readonly checkoutMode: "license_only" | "external_checkout" | "prelaunch_free";
+  /** M5-D3: fair one-time price (placeholder until launch), shown on the landing page. */
+  readonly pricing: { readonly oneTimeUsd: number; readonly oneTimeIls: number; readonly isPlaceholder: boolean };
+  /** Refund window in days (landing copy + Refund Policy). */
+  readonly refundWindowDays: number;
 }
 
 export const brandConfig: BrandConfig = {
@@ -21,7 +25,14 @@ export const brandConfig: BrandConfig = {
   landingOrigin: "https://www.example.invalid",
   supportEmail: "support@example.invalid",
   checkoutMode: "license_only",
+  pricing: { oneTimeUsd: 19, oneTimeIls: 69, isPlaceholder: true },
+  refundWindowDays: 30,
 };
+
+/** `$19` (en) / `69 ש״ח` (he, with gershayim U+05F4). Integer prices only. */
+export function formatOneTimePrice(locale: "he" | "en", pricing: BrandConfig["pricing"] = brandConfig.pricing): string {
+  return locale === "en" ? `$${pricing.oneTimeUsd}` : `${pricing.oneTimeIls} ש״ח`;
+}
 
 export const PLACEHOLDER_ORIGIN_MARKER = "example.invalid";
 

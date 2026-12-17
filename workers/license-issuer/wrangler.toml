@@ -1,0 +1,21 @@
+# License issuer Worker (SDD §9). UNVERIFIED against a live Cloudflare account (no wrangler deploy in M5):
+# validate with `wrangler deploy --dry-run --env <env>` during the pre-launch wiring (RENAME_AND_WIRE_CHECKLIST).
+# Secrets are NEVER in this file: `wrangler secret put WEBHOOK_SECRET|LICENSE_SIGNING_KEY --env <env>`.
+# Bundles are produced by scripts/build.ts (mock guard), hence no_bundle + the prebuilt main.
+name = "license-issuer"
+compatibility_date = "2026-07-01"
+no_bundle = true
+main = "dist/staging/worker.js"
+
+[env.staging]
+name = "license-issuer-staging"
+main = "dist/staging/worker.js"
+vars = { ENVIRONMENT = "staging", LICENSE_KID = "staging-k1", APP_ORIGIN = "https://app.example.invalid" }
+d1_databases = [{ binding = "DB", database_name = "license-issuer-staging", database_id = "TODO-staging-d1-id", migrations_dir = "migrations" }]
+
+[env.production]
+name = "license-issuer"
+main = "dist/production/worker.js"
+# APP_ORIGIN placeholder is refused at runtime in production (503) until the brand/domain swap.
+vars = { ENVIRONMENT = "production", LICENSE_KID = "prod-k1", APP_ORIGIN = "https://app.example.invalid", PAYMENT_PROVIDER = "paddle" }
+d1_databases = [{ binding = "DB", database_name = "license-issuer-prod", database_id = "TODO-production-d1-id", migrations_dir = "migrations" }]

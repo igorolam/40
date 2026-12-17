@@ -160,11 +160,11 @@ Bottom tabs (max 4): `Today | HRT | Doctor Report | Vault`. Onboarding is a flow
 - Trial: `trialStartedAt` + monotonic `lastSeenAt = max(lastSeenAt, now)`; elapsed days computed from `max(now, lastSeenAt)`.
 
 ## 9. License issuer Worker
-- Request flow: read `rawBody` → `adapter.verifySignature(rawBody, headers, secret)` (constant-time `crypto.subtle.verify`, timestamp ≤ 5 min) → `parsePurchaseEvent` → D1 `INSERT ... event_id UNIQUE` (conflict → return original result, 200) → sign token (key from Worker secret) → `deliveryAdapter.deliver()`.
-- D1 table `purchases(event_id TEXT PRIMARY KEY, tier TEXT NOT NULL, created_at TEXT NOT NULL)`. `event_id` is the provider event id or its SHA-256. **`buyerEmail` is NEVER persisted** (not in D1, not in logs); it is passed to `LicenseDeliveryAdapter.deliver()` in memory only. Invoice/tax records stay with the Merchant of Record. (FD-6)
-- Logging: event id, tier, outcome codes. Never email, token, or raw payload.
-- Retention: `purchases` rows kept for idempotency for a period to be set with legal counsel (placeholder: 24 months), then deleted. Open questions are listed in `DECISIONS.md` (FD-6) and must be resolved before Ring 2.
-- Mock adapters: excluded from production bundle (build check) and refused at runtime when `ENVIRONMENT === 'production'`.
+- Request flow (M5, `workers/license-issuer/src/worker.ts`): body ≤ 64 KiB → read `rawBody` → `adapter.verifySignature(rawBody, headers, secret)` (constant-time `crypto.subtle.verify`, reject > 5 min old or > 60 s in the future → 401) → `JSON.parse` → `parsePurchaseEvent` (Zod; non-purchase events acknowledged 200 and ignored) → D1 `INSERT … ON CONFLICT(event_id_hash) DO NOTHING` (no change → identical `200 {"received":true}`, no second mint/delivery) → sign token (Worker secret `LICENSE_SIGNING_KEY`, `LICENSE_KID`) → `deliveryAdapter.deliver({ buyerEmail, activationUrl, token, tier })`; a delivery failure deletes the row and returns 502 so the provider's retry can deliver (M5-D4).
+- D1 table `processed_events(event_id_hash TEXT PRIMARY KEY, tier TEXT NOT NULL, created_at TEXT NOT NULL)` (`migrations/0001_processed_events.sql`). `event_id_hash` = SHA-256 hex of `provider + ":" + eventId` — the provider id itself is not stored. **`buyerEmail` is NEVER persisted** (not in D1, not in logs); it is passed to `LicenseDeliveryAdapter.deliver()` in memory only. Invoice/tax records stay with the Merchant of Record. (FD-6)
+- Logging (`src/log.ts`): one JSON line per request with only `evt`, `outcome`, `status`, `provider`, `tier` and an 8-hex prefix of `event_id_hash`. Never email, token, provider event id, raw payload or adapter error messages.
+- Retention: `processed_events` rows kept for idempotency for a period to be set with legal counsel (placeholder: 24 months), then deleted. Open questions are listed in `DECISIONS.md` (FD-6) and must be resolved before Ring 2.
+- Mock adapters: excluded from the production bundle (`scripts/build.ts` fails with `[mock-guard]` if mock code is present) and refused at runtime when `ENVIRONMENT` resolves to production (fails closed: anything but `staging`/`development` is production; production also refuses placeholder/non-https `APP_ORIGIN` and `dev-`/`e2e-` kids → 503).
 
 ## 10. Security headers & CSP (ADR-001)
 `apps/web-app` (all documents and `sw.js`):

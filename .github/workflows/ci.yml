@@ -11,7 +11,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,6 +47,17 @@ jobs:
         env:
           PW_ALL_BROWSERS: "1"
         run: pnpm e2e
+      # M5: G5-8 bundle scan (no trackers / dev or e2e license keys in a production-flavour build)
+      - run: pnpm test:bundle-scan
+      # M5: landing G5-2 (+ axe light/dark x HE/EN) and G5-1 Lighthouse (mobile, median of 3)
+      - name: Landing E2E (chromium + firefox + webkit)
+        env:
+          PW_ALL_BROWSERS: "1"
+        run: pnpm e2e:landing
+      - name: Landing Lighthouse (G5-1)
+        run: |
+          set -euo pipefail
+          CHROME_PATH="$(pnpm --silent --filter @app/landing exec node -e "console.log(require('@playwright/test').chromium.executablePath())")" pnpm lhci:landing
       - name: gitleaks (pinned binary, sha256-verified)
         run: |
           set -euo pipefail
@@ -62,4 +73,6 @@ jobs:
           path: |
             apps/web-app/test-results
             apps/web-app/playwright-report
+            apps/landing/test-results
+            apps/landing/lighthouse-results
           if-no-files-found: ignore

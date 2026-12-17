@@ -3,8 +3,8 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
-import { brandConfig } from "@app/core";
-import { allowDevLicenseKeys, assertBrandAllowed, scanDistForDevLicenseKeys, scanDistForPlaceholders } from "./build/brandGuard.ts";
+import { brandConfig, BUNDLED_PUBLIC_KEYS } from "@app/core";
+import { allowDevLicenseKeys, assertBrandAllowed, assertProductionLicenseKeys, parseStagingExtraKeys, scanDistForDevLicenseKeys, scanDistForPlaceholders } from "./build/brandGuard.ts";
 
 function buildId(): string {
   if (process.env.BUILD_ID) return process.env.BUILD_ID;
@@ -22,6 +22,8 @@ function brandGuard(isProduction: boolean, allowPlaceholder: boolean): Plugin {
     configResolved(cfg) {
       outDir = cfg.build.outDir;
       assertBrandAllowed({ isProduction, allowPlaceholder, brand: brandConfig });
+      // M5-D2: production key guard (independent of ALLOW_PLACEHOLDER_BRAND; staging opts in with ALLOW_EMPTY_PROD_KEYS=true)
+      assertProductionLicenseKeys({ isProduction, allowEmptyProdKeys: process.env.ALLOW_EMPTY_PROD_KEYS === "true", keys: BUNDLED_PUBLIC_KEYS });
     },
     closeBundle() {
       if (!isProduction || allowPlaceholder) return;
@@ -44,8 +46,10 @@ export default defineConfig(({ command, mode }) => {
   const isProduction = command === "build" && mode === "production";
   const allowPlaceholder = process.env.ALLOW_PLACEHOLDER_BRAND === "true";
   const devKeys = allowDevLicenseKeys({ isProduction, allowPlaceholder, override: process.env.ALLOW_DEV_LICENSE_KEYS });
+  // M5-D2 agent call 2: ephemeral e2e public keys, staging only (throws for production-flavour builds).
+  const extraKeys = parseStagingExtraKeys(process.env.STAGING_EXTRA_LICENSE_KEYS, { devKeysAllowed: devKeys });
   return {
-    define: { __ALLOW_DEV_LICENSE_KEYS__: JSON.stringify(devKeys) },
+    define: { __ALLOW_DEV_LICENSE_KEYS__: JSON.stringify(devKeys), __STAGING_EXTRA_LICENSE_KEYS__: JSON.stringify(extraKeys) },
     plugins: [
       brandGuard(isProduction, allowPlaceholder),
       react(),

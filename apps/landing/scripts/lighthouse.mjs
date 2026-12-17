@@ -24,21 +24,31 @@ let ok = true;
 try {
   for (const p of PAGES) {
     const runs = [];
-    for (let i = 0; i < RUNS; i++) {
+    const invalid = [];
+    // A run whose trace failed (lhr.runtimeError, e.g. NO_NAVSTART on a cold headless Chrome) has no metrics: it is a
+    // tool failure, not a page score. It is recorded in `invalid` and repeated (max RUNS extra attempts).
+    for (let attempt = 0; runs.length < RUNS && attempt < RUNS * 2; attempt++) {
       const r = await lighthouse(`http://127.0.0.1:${PORT}${p}`, { port: chrome.port, output: "json", logLevel: "error", onlyCategories: CATS });
       const lhr = r.lhr;
       summary.lighthouseVersion = lhr.lighthouseVersion;
       summary.chromium = lhr.environment.hostUserAgent;
       summary.throttling = { method: lhr.configSettings.throttlingMethod, formFactor: lhr.configSettings.formFactor, ...lhr.configSettings.throttling };
+      if (lhr.runtimeError) {
+        invalid.push({ attempt, runtimeError: lhr.runtimeError.code });
+        continue;
+      }
       runs.push({
         scores: Object.fromEntries(CATS.map((c) => [c, Math.round(lhr.categories[c].score * 100)])),
         lcpMs: lhr.audits["largest-contentful-paint"].numericValue,
         tbtMs: lhr.audits["total-blocking-time"].numericValue,
         cls: lhr.audits["cumulative-layout-shift"].numericValue,
         fcpMs: lhr.audits["first-contentful-paint"].numericValue,
+        runtimeError: lhr.runtimeError?.code ?? null,
+        metricErrors: ["largest-contentful-paint", "first-contentful-paint", "total-blocking-time"].map((id) => lhr.audits[id].errorMessage).filter(Boolean),
         failed: Object.values(lhr.audits).filter((a) => a.score !== null && a.score < 1 && a.scoreDisplayMode === "binary").map((a) => a.id),
       });
     }
+    if (runs.length < RUNS) throw new Error(`only ${runs.length}/${RUNS} valid Lighthouse runs for ${p}: ${JSON.stringify(invalid)}`);
     const med = {
       scores: Object.fromEntries(CATS.map((c) => [c, median(runs.map((r) => r.scores[c]))])),
       lcpMs: Math.round(median(runs.map((r) => r.lcpMs))),
@@ -48,8 +58,8 @@ try {
     };
     const pass = CATS.every((c) => med.scores[c] >= LIMITS.score) && med.lcpMs <= LIMITS.lcpMs && med.tbtMs <= LIMITS.tbtMs && med.cls <= LIMITS.cls;
     ok &&= pass;
-    summary.pages[p] = { median: med, pass, runs };
-    console.log(`${pass ? "PASS" : "FAIL"} ${p} median`, JSON.stringify(med));
+    summary.pages[p] = { median: med, pass, runs, invalid };
+    console.log(`${pass ? "PASS" : "FAIL"} ${p} median`, JSON.stringify(med), invalid.length ? `(discarded tool-failure runs: ${JSON.stringify(invalid)})` : "");
   }
 } finally {
   await chrome.kill();

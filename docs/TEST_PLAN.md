@@ -98,15 +98,15 @@ Playwright E2E date tests repeat with `timezoneId` set to `Asia/Jerusalem` and `
 ## 8. M5 — Landing & Worker
 | ID | Assertion | Pass condition |
 |---|---|---|
-| G5-1 | Lighthouse | median of 3 ≥ 95 in Performance, Accessibility, Best Practices, SEO; LCP ≤ 2.0 s, TBT ≤ 150 ms, CLS ≤ 0.05 |
-| G5-2 | Preview | sample PDF renders without login |
-| G5-3 | HMAC | bad signature → 401; timestamp > 5 min → 401 |
-| G5-4 | Idempotency | same `eventId` twice → one D1 row, same response |
-| G5-5 | Prod guard | prod build containing mock adapter fails; runtime with `ENVIRONMENT=production` refuses mock |
-| G5-6 | Purchase E2E | mock webhook → token → mock delivery → web-app activation via fragment |
-| G5-7 | PII | captured logs contain no email/token |
-| G5-8 | Bundle scan | no known tracker domains/SDK signatures in `apps/web-app/dist` |
-| G5-9 | Checklist | `RENAME_AND_WIRE_CHECKLIST.md` reviewed |
+| G5-1 | Lighthouse (`pnpm build:landing:staging && pnpm lhci:landing`) | Lighthouse default mobile, simulated throttling (150 ms RTT, 1.6 Mbps, 4× CPU), `/` and `/en/`: median of 3 valid runs ≥ 95 in Performance, Accessibility, Best Practices, SEO; LCP ≤ 2.0 s, TBT ≤ 150 ms, CLS ≤ 0.05 (tool-failure runs with `runtimeError` are discarded, logged and repeated) |
+| G5-2 | Landing (`pnpm e2e:landing`) | sample A4 preview (core `reportModel`, synthetic HE+EN) with HE/EN toggle and real 1-page A4 sample PDFs, no login; one primary CTA above the fold; strict `_headers`; 0 cookies/storage; 0 external requests; axe 0 serious/critical light/dark × HE/EN |
+| G5-3 | HMAC (`test/hmac.test.ts`) | bad signature → 401; timestamp > 5 min old or > 60 s in the future → 401; raw body verified before `JSON.parse` |
+| G5-4 | Idempotency (`test/idempotency.test.ts`) | same `eventId` twice → one D1 row (PRIMARY KEY), identical 200, one delivery |
+| G5-5 | Prod guard (`test/prodGuard.test.ts`) | prod build containing mock adapter fails (`[mock-guard]`); runtime with `ENVIRONMENT=production` (or unknown/missing) refuses mock → 503 |
+| G5-6 | Purchase E2E (`pnpm e2e --grep @purchase-flow`) | signed mock webhook → local workerd Worker + D1 → Ed25519 token (ephemeral `e2e-` key) → mock delivery link → offline activation via fragment → fragment stripped → day-15 PDF unlocks |
+| G5-7 | PII (`test/pii.test.ts`) | captured logs contain no email/token/event id; D1 columns exactly `event_id_hash, tier, created_at` |
+| G5-8 | Bundle scan (`pnpm test:bundle-scan`) | no known tracker domains/SDK signatures and no dev/e2e license keys in a production-flavour `apps/web-app` build |
+| G5-9 | Checklist (manual, pre-launch) | every box of `RENAME_AND_WIRE_CHECKLIST.md` completed by the founder on real infrastructure |
 
 ## 9. M6 — Physical-device PVT (all `manual_pending_m6`)
 **iOS Safari (record iOS version and device model):**

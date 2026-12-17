@@ -59,3 +59,19 @@ describe("G5-8 bundle scan (trackers, pixels, analytics SDKs, dev keys)", () => 
     expect(scanBundle(dist({ "assets/a.js": "debug('x'); const shj = 1; const hold = 2;" }))).toEqual([]);
   });
 });
+
+describe("bundle-scan: short SDK globals vs minified identifiers", () => {
+  it("bundle-scan: minifier names like ga(e,t) / hj(a) / ym(b) / fbq(c) are NOT findings", () => {
+    expect(scanBundle(dist({ "assets/m.js": "function ga(e,t){return e}ga(e,l);hj(a);ym(b);fbq(c);gtag(d);twq(x);" }))).toEqual([]);
+  });
+  it.each([
+    ["ga('create', 'UA-1', 'auto')", "Google Analytics"],
+    ["window.GoogleAnalyticsObject='ga'", "Google Analytics"],
+    ['gtag("config", "G-1")', "Google Tag Manager"],
+    ["hj('identify', 1)", "Hotjar"],
+    ["ym(12345, 'init', {})", "Yandex Metrica"],
+    ["twq('config','x')", "X/Twitter Pixel"],
+  ])("bundle-scan: still flags the real SDK call %s", (snippet, vendor) => {
+    expect(scanBundle(dist({ "assets/a.js": snippet })).map((f) => f.signature)).toContain(vendor);
+  });
+});

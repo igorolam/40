@@ -67,6 +67,10 @@ describe("license-sign: offline Ed25519 minting (M5-D2, ephemeral keys only)", (
     const kp = generateLicenseKeyPair();
     expect(publicKeyFromSecretKey(parseSecretKey(` ${kp.secretKeyB64}\n`))).toBe(kp.publicKeyB64);
   });
+  it("license-sign: a random source returning the wrong length, or a short key for public-key derivation, throws", () => {
+    expect(() => generateLicenseKeyPair((n) => new Uint8Array(n - 1))).toThrow(/license-sign/);
+    expect(() => publicKeyFromSecretKey(new Uint8Array(5))).toThrow(/license-sign/);
+  });
   it("license-sign: signing with a wrong-length key throws", () => {
     expect(() => signLicenseToken(payload(), new Uint8Array(16))).toThrow(/license-sign/);
   });

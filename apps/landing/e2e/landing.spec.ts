@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { PDFDocument } from "pdf-lib";
 import { test, expect, type Page } from "@playwright/test";
 import { brandConfig } from "@app/core";
-import he from "../src/i18n/he.json";
-import en from "../src/i18n/en.json";
+import he from "../src/i18n/he.json" with { type: "json" };
+import en from "../src/i18n/en.json" with { type: "json" };
 
 const ORIGIN = "http://127.0.0.1:4174";
 const C = { he, en } as const;

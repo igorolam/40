@@ -21,7 +21,7 @@ describe("sample report (landing preview, M5-D3): synthetic, deterministic, sche
   it("sample: showcases a 1.5-pump gel, a twice-weekly 50 mcg/24h patch and a progestogen", () => {
     const en = reportPlainText(buildReportModel(sampleReportInput("en")));
     expect(en).toMatch(/Oestrogel — .*1\.5 pumps/);
-    expect(en).toMatch(/Evorel 50 — .*50 mcg\/24h.*Patch.*Twice weekly/);
+    expect(en).toMatch(/Evorel 50 — .*50 mcg\/24h.*Patch.*Twice a week/);
     expect(en).toMatch(/Utrogestan — .*100 mg/);
     const he = reportPlainText(buildReportModel(sampleReportInput("he")));
     expect(he).toContain("1.5");

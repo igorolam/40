@@ -12,7 +12,7 @@ const bannedSyntax = [
 ];
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/node_modules/**", "**/coverage/**", "**/playwright-report/**", "**/test-results/**", "**/dev-dist/**", "assets/**"] },
+  { ignores: ["**/dist/**", "**/dist-ssr/**", "**/dist-scan/**", "**/lighthouse-results/**", "**/node_modules/**", "**/coverage/**", "**/playwright-report/**", "**/test-results/**", "**/dev-dist/**", "assets/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

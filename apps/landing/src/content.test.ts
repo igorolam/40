@@ -76,3 +76,12 @@ describe("landing SEO + legal (M5-D3)", () => {
     expect(privacy).toMatch(l === "en" ? /do not store your email/ : /לא שומרים את כתובת המייל/);
   });
 });
+
+describe("landing copy: numbers that the e2e compares verbatim stay in sync with brandConfig", () => {
+  it("refund-window literals in titles equal brandConfig.refundWindowDays", () => {
+    for (const l of ["he", "en"] as const) {
+      const c = copyFor(l);
+      for (const s of [c.legal.refund.title, c.meta.refund.title]) expect(s.match(/\d+/)?.[0], s).toBe(String(brandConfig.refundWindowDays));
+    }
+  });
+});
