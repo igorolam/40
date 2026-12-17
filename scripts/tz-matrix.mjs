@@ -9,7 +9,7 @@ for (const tz of ZONES) {
   const out = `${r.stdout}${r.stderr}`;
   const tests = /Tests\s+(.+)/.exec(out)?.[1]?.trim() ?? "no summary";
   results.push({ tz, ok: r.status === 0, tests });
-  if (r.status !== 0) process.stdout.write(out);
+  if (r.status !== 0) console.log(out);
 }
 for (const { tz, ok, tests } of results) console.log(`${ok ? "PASS" : "FAIL"}  TZ=${tz.padEnd(20)} ${tests}`);
 process.exit(results.every((r) => r.ok) ? 0 : 1);
