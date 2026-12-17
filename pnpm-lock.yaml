@@ -44,6 +44,9 @@ importers:
       '@app/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@app/storage':
+        specifier: workspace:*
+        version: link:../../packages/storage
       '@fontsource/heebo':
         specifier: 5.3.1
         version: 5.3.1

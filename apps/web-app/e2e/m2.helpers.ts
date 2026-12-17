@@ -73,7 +73,7 @@ export async function onboard(page: Page, o: OnboardOpts): Promise<void> {
   await page.getByRole("button", { name: L(o.locale, "onboarding.continue") }).click();
   await page.getByRole("radio", { name: L(o.locale, o.onHrt ? "onboarding.hrt.yes" : "onboarding.hrt.notYet") }).check();
   await page.getByRole("button", { name: L(o.locale, "onboarding.continue") }).click();
-  if (o.hasUterus) await page.getByRole("radio", { name: L(o.locale, `onboarding.uterus.${o.hasUterus}`) }).check();
+  if (o.hasUterus) await page.getByRole("radio", { name: L(o.locale, `onboarding.uterus.${o.hasUterus}`), exact: true }).check();
   await page.getByRole("button", { name: L(o.locale, "onboarding.finish") }).click();
   await expect(page.getByRole("heading", { level: 1, name: L(o.locale, "today.title") })).toBeVisible();
 }

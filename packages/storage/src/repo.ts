@@ -10,6 +10,7 @@ import {
   type HrtRegimenItem,
   type UserProfile,
   type VaultSnapshot,
+  byCreatedAt,
 } from "@app/core";
 import type { z } from "zod";
 import type { VaultDb } from "./db.ts";
@@ -78,6 +79,32 @@ export async function putCheckIn(db: VaultDb, checkIn: DailyCheckIn): Promise<vo
       if (!(await db.regimenItems.get(a.regimenItemId))) throw new ValidationError([`unknown regimen item '${a.regimenItemId}'`]);
     }
     await db.checkIns.put(v);
+  });
+}
+
+export async function getCheckIn(db: VaultDb, date: string): Promise<DailyCheckIn | null> {
+  return (await db.checkIns.get(date)) ?? null;
+}
+
+export async function listRegimenItems(db: VaultDb): Promise<HrtRegimenItem[]> {
+  return db.regimenItems.toArray();
+}
+
+/** The full append-only log, in creation order. */
+export async function listDoseEvents(db: VaultDb): Promise<DoseChangeEvent[]> {
+  return (await db.doseEvents.toArray()).sort(byCreatedAt);
+}
+
+/** New product + its `initiated` event in ONE transaction: either both are stored or neither. */
+export async function addRegimenItemWithEvent(db: VaultDb, item: HrtRegimenItem, initial: DoseChangeEvent): Promise<void> {
+  const i = validate(HrtRegimenItemSchema, item);
+  const e = validate(DoseChangeEventSchema, initial);
+  if (e.regimenItemId !== i.id) throw new ValidationError([`initial event must reference item '${i.id}'`]);
+  await db.transaction("rw", db.regimenItems, db.doseEvents, async () => {
+    if (await db.regimenItems.get(i.id)) throw new ValidationError([`regimen item '${i.id}' already exists`]);
+    if (await db.doseEvents.get(e.id)) throw new DuplicateEventError(e.id);
+    await db.regimenItems.add(i);
+    await db.doseEvents.add(e);
   });
 }
 

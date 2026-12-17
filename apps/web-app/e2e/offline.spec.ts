@@ -18,7 +18,7 @@ test("@offline G2-4 full flow persists after reload with setOffline(true)", asyn
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: L("he", "today.title") })).toBeVisible();
   await expect(page.getByRole("group", { name: SYMPTOM.hot_flushes!.he, exact: true }).getByRole("radio", { name: L("he", "clinical.severity.2"), exact: true })).toBeChecked();
-  await expect(page.getByRole("radio", { name: L("he", "adherence.taken") })).toBeChecked();
+  await expect(page.getByRole("radio", { name: L("he", "adherence.taken"), exact: true })).toBeChecked();
   await tab(page, "he", "hrt").click();
   await expect(page.getByRole("heading", { level: 2, name: "אסטרוג'ל" })).toBeVisible();
   // offline edits still commit

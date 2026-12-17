@@ -7,6 +7,10 @@ import { isCivilDate, type CivilDate } from "./civilDate.ts";
 import { isReduced } from "./rational.ts";
 import { FREE_NOTE_MAX_GRAPHEMES, isWithinGraphemeLimit } from "./text.ts";
 
+// ADR-001: the app's CSP is `script-src 'self'` (no 'unsafe-eval'). Zod 4's JIT probes `new Function`, which a
+// strict CSP reports as a violation even when the throw is caught. Run Zod jitless everywhere (perf-only trade-off).
+z.config({ jitless: true });
+
 export const SCHEMA_VERSION = 1 as const;
 export const EXPORT_FORMAT = "local-health-vault-export" as const;
 
@@ -23,6 +27,8 @@ export const SCHEDULE_TYPES = ["daily", "twice_weekly", "cyclical", "continuous"
 export const CHANGE_TYPES = ["initiated", "dose_changed", "form_changed", "stopped"] as const;
 /** FD-5: `local_vaginal` and `non_hormonal` are distinct from systemic estrogen/progestogen. */
 export const REGIMEN_CATEGORIES = ["estrogen", "progestogen", "testosterone", "local_vaginal", "non_hormonal", "supplement", "other"] as const;
+/** M2 additive: how cyclical start/duration days are counted (absent = calendar_days, M1 semantics). */
+export const CYCLICAL_MODES = ["calendar_days", "cycle_days"] as const;
 export const PATCH_SITES = ["abdomen_left", "abdomen_right", "buttock_left", "buttock_right", "thigh_left", "thigh_right"] as const;
 export const LICENSE_STATUSES = ["trial", "trial_expired", "licensed_paid", "licensed_open_door"] as const;
 export const BLEEDING_INTENSITIES = ["none", "spotting", "light", "medium", "heavy"] as const;
@@ -77,6 +83,7 @@ export const HrtRegimenItemSchema = z.strictObject({
   lastPatchSite: z.enum(PATCH_SITES).optional(),
   cyclicalStartDay: z.int().min(1).max(28).optional(),
   cyclicalDurationDays: z.int().min(1).max(28).optional(),
+  cyclicalMode: z.enum(CYCLICAL_MODES).optional(),
 });
 export type HrtRegimenItem = z.infer<typeof HrtRegimenItemSchema>;
 export type RegimenCategory = HrtRegimenItem["category"];

@@ -58,7 +58,7 @@ test.describe("@dose-wizard G2-3 regimen + dose-change wizard", () => {
   test("testosterone 1/8 tube, twice-weekly 50 mcg/24h patch with site rotation, cyclical (both modes), correction", async ({ page }) => {
     await onboard(page, { locale: "he", symptoms: ["fatigue"], onHrt: true, hasUterus: "yes" });
     await tab(page, "he", "hrt").click();
-    await addProduct(page, "he", { name: "Androfeme", category: "testosterone", form: "cream", unit: "tube_fraction", decrements: 4, increments: 1 });
+    await addProduct(page, "he", { name: "Androfeme", category: "testosterone", form: "cream", unit: "tube_fraction", increments: 1, decrements: 1 }); // 1/8 -> 1/4 -> 1/8 (helper steps up first)
     await addProduct(page, "he", { preset: "Evorel", category: "estrogen", schedule: "twice_weekly", firstPatchDay: "1", amount: "50" });
     await addProduct(page, "he", { preset: "Utrogestan", category: "progestogen", amount: "200", schedule: "cyclical", cyclicalMode: "cycle_days", cyclicalStart: "15", cyclicalDays: "14" });
     await addProduct(page, "he", { preset: "פרימולוט נור", category: "progestogen", amount: "5", schedule: "cyclical", cyclicalMode: "calendar_days", cyclicalStart: "1", cyclicalDays: "12" });

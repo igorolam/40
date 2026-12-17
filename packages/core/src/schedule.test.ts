@@ -76,8 +76,8 @@ describe("dueItemsOn", () => {
   it("Thursday 2026-12-17: gel, patch (change day), cyclical on-phase, cycle_days item; not stopped/future/never", () => {
     expect(dueItemsOn({ items, events }, cd("2026-12-17")).map((i) => i.id)).toEqual(["gel", "patch", "cyc", "cyc2"]);
   });
-  it("Wednesday 2026-12-02: not a patch day and cyclical off-phase", () => {
-    expect(dueItemsOn({ items, events }, cd("2026-12-02")).map((i) => i.id)).toEqual(["gel", "cyc2"]);
+  it("Wednesday 2026-12-02: not a patch day and cyclical off-phase (the later-stopped item is still active then)", () => {
+    expect(dueItemsOn({ items, events }, cd("2026-12-02")).map((i) => i.id)).toEqual(["gel", "cyc2", "stopped"]);
   });
   it("twice-weekly patch without patchDays is shown every day", () => {
     const it2 = [makeItem({ id: "patch" })];

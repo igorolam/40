@@ -16,3 +16,8 @@ export * from "./trial.ts";
 export * from "./csv.ts";
 export * from "./exportData.ts";
 export * from "./copyAudit.ts";
+export * from "./symptoms.ts";
+export * from "./presets.ts";
+export * from "./dose.ts";
+export * from "./schedule.ts";
+export * from "./checkIn.ts";

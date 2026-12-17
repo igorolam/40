@@ -8,7 +8,7 @@ for (const locale of ["he", "en"] as const) {
     for (const k of ["today", "hrt", "report", "vault"] as const) await expect(tab(page, locale, k)).toBeVisible();
     await expect(page.getByRole("heading", { name: L(locale, "today.hrt.title") })).toHaveCount(0);
     await expect(page.getByRole("button", { name: L(locale, "today.hrt.allTaken") })).toHaveCount(0);
-    await expect(page.getByRole("radio", { name: L(locale, "adherence.taken") })).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: L(locale, "adherence.taken"), exact: true })).toHaveCount(0);
 
     await tab(page, locale, "hrt").click();
     await expect(page.getByText(L(locale, "hrt.gentle.body"))).toBeVisible();
@@ -21,12 +21,12 @@ for (const locale of ["he", "en"] as const) {
     await expect(page.getByRole("heading", { level: 2, name: "Vitamin D" })).toBeVisible();
     expect((await readStore<{ isOnHrt: boolean }>(page, "profile"))[0]!.isOnHrt).toBe(false);
     await tab(page, locale, "today").click();
-    await expect(page.getByRole("radio", { name: L(locale, "adherence.taken") })).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: L(locale, "adherence.taken"), exact: true })).toHaveCount(0);
 
     // starting HRT tracking anytime turns adherence on
     await tab(page, locale, "hrt").click();
     await page.getByRole("button", { name: L(locale, "hrt.gentle.start") }).click();
-    expect((await readStore<{ isOnHrt: boolean }>(page, "profile"))[0]!.isOnHrt).toBe(true);
+    await expect.poll(async () => (await readStore<{ isOnHrt: boolean }>(page, "profile"))[0]!.isOnHrt).toBe(true);
     await expect(page.getByRole("heading", { level: 1, name: L(locale, "wizard.title.new") })).toBeVisible();
     await page.getByRole("button", { name: L(locale, "wizard.cancel") }).click();
     await addProduct(page, locale, { preset: "Oestrogel", category: "estrogen" });

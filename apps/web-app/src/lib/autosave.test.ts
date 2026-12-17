@@ -51,7 +51,7 @@ describe("autosave (G2-5: 200 ms debounce + immediate flush)", () => {
     const f1 = a.flush();
     a.schedule("b");
     const f2 = a.flush();
-    await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(0); // drain microtasks: "a" is in flight, "b" must wait
     expect(order).toEqual(["start a"]);
     gate.resolve();
     await Promise.all([f1, f2]);

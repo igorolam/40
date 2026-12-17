@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { describe, expect, it } from "vitest";
 import {
   CivilDateSchema,
@@ -74,6 +75,12 @@ describe("schema: DoseChangeEvent", () => {
     expect(DoseChangeEventSchema.safeParse({ ...makeEvent({ id: "e" }), note: "a".repeat(281) }).success).toBe(false);
     expect(DoseChangeEventSchema.safeParse({ ...makeEvent({ id: "e" }), note: "👩‍👩‍👧‍👦".repeat(280) }).success).toBe(true);
     expect(DoseChangeEventSchema.safeParse({ ...makeEvent({ id: "" }) }).success).toBe(false);
+  });
+});
+
+describe("schema: CSP compatibility (ADR-001)", () => {
+  it("Zod runs jitless: no `new Function` probe under script-src 'self'", () => {
+    expect(z.config().jitless).toBe(true);
   });
 });
 

@@ -143,11 +143,14 @@ function activeCyclical(ctx: ClinicalContext, item: HrtRegimenItem, date: CivilD
   return state.status === "active" && state.snapshot.scheduleType === "cyclical";
 }
 
-/** Cyclical progestogen on/off day mapping (calendar-month days, no wrap). Hidden when hasUterus === false. */
+/**
+ * Cyclical progestogen on/off day mapping (calendar-month days, no wrap). Hidden when hasUterus === false.
+ * `cycle_days` items are never mapped (M2 judgment call 2: cycle-day-1 rule pending clinician sign-off).
+ */
 export function progestogenPhaseOn(ctx: ClinicalContext, regimenItemId: string, date: CivilDate): "on" | "off" | null {
   if (ctx.profile?.hasUterus === false) return null;
   const item = ctx.items.find((i) => i.id === regimenItemId);
-  if (!item || item.category !== "progestogen") return null;
+  if (!item || item.category !== "progestogen" || item.cyclicalMode === "cycle_days") return null;
   const { cyclicalStartDay: start, cyclicalDurationDays: duration } = item;
   if (start === undefined || duration === undefined || !activeCyclical(ctx, item, date)) return null;
   const dom = dayOfMonth(date);

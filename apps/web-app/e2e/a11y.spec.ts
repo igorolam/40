@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { addProduct, L, onboard, readStore, SYMPTOM, tab } from "./m2.helpers";
+import { addProduct, L, readStore, SYMPTOM, tab } from "./m2.helpers";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 async function axe(page: Page, where: string) {
