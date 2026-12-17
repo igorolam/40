@@ -1,7 +1,7 @@
 # M3 Step 1 — PDF engine spike report (G3-1)
 
-**Date:** 2026-12-17 · **Base commit:** `0d6e958` · **Status:** spike complete; ADR-004 *proposed*, awaiting founder approval.
-**Spike code:** `spikes/m3-pdf-engine/` (throwaway, outside the pnpm workspace; delete the folder after ADR-004 is accepted).
+**Date:** 2026-12-17 · **Base commit:** `0d6e958` · **Status:** spike complete; **ADR-004 Accepted** (Candidate A) by the founder at M3 Step 2 approval.
+**Spike code:** removed from the tree in M3 Step 2 (`git rm -r spikes/m3-pdf-engine`, decision M3-D5); it remains retrievable at commit `7a9a845` (`git show 7a9a845:spikes/m3-pdf-engine/src/engineA.js`). This report and its evidence PNGs/JSON are kept permanently as ADR-004 audit evidence.
 **Evidence:** `docs/spikes/m3-pdf-engine/` (PNGs rendered from the generated PDFs with `pdftoppm`, raw harness JSON).
 
 ## 1. Method
@@ -59,7 +59,7 @@
 ## 6. Reproduce
 
 ```bash
-cd spikes/m3-pdf-engine
+git worktree add /tmp/spike 7a9a845 && cd /tmp/spike/spikes/m3-pdf-engine   # spike code lives only in history now
 npm install --ignore-scripts --no-audit --no-fund
 npx vite build
 node run-spike.mjs                                   # production _headers
