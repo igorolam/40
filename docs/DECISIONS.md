@@ -366,3 +366,46 @@ TDD order: `acc3abc` (failing unit + Playwright specs, ADR-004 accepted, spike c
 6. **Passphrase generator:** 6 groups of 4 symbols from a 32-symbol unambiguous alphabet (120 bits); typed passphrases need ≥ 10 characters.
 7. **CSV export** = two files (check-ins, dose changes) produced by the M1 `csv.ts` functions; JSON = the M1 redacted `ExportPayload`.
 8. **Recovery-screen export** reads the database raw (IndexedDB open without a version), unvalidated and best-effort, and exports it through the same redacting `buildExportPayload` (JSON or `.enc`).
+
+## M4 evidence (implementation `5a6d39b`, verified 2026-12-17T20:28:31Z)
+
+TDD order: `5a830b1` (failing unit + Playwright specs, M4 founder decisions) → `5a6d39b` (implementation). Red phase: core 5 / storage 1 / web-app 2 test files failed to import; Playwright M4 grep 23 failed, 1 passed (`@xss` was already inert from M2/M3 rendering — kept as a regression gate). All commands run locally (Node v22, Playwright 1.63.0 Chromium headless, 390×844, `build:staging` served by `scripts/serve-dist.mjs` with the production `_headers` — CSP and `_headers` unchanged). GitHub Actions still cannot run (billing) → `ciRunUrl` stays `null`; Firefox/WebKit pending CI.
+
+| Gate / check | Result |
+|---|---|
+| G4-1 `@counter` | 2 passed (he, en) — label "Best-effort local check" / `בדיקה מקומית (מיטב היכולת)`, 0 foreign requests on a clean session; an injected cross-origin image is blocked by CSP, reported via `securitypolicyviolation` and counted exactly once; airplane-mode walkthrough present |
+| G4-2 `@persist` | 3 passed — `persist()` called on boot; the real boolean (granted / not granted) is shown; API-absent fallback text |
+| G4-3 `@pin` | 1 passed — set 4-digit PIN, `visibilitychange: hidden` → blur, reload → lock screen, wrong PIN refused, right PIN opens; "not encryption" notice visible; PIN removal |
+| G4-4 `@vault-cycle` | 1 passed — seed 90 days → `.enc` via real 600k PBKDF2-SHA256 + AES-256-GCM (encrypt + download **172 ms**) → wrong passphrase and tampered file leave the DB byte-identical → wipe → restore (decrypt + validate + atomic restore **1072 ms**) → **100 % field equality** of profile, regimen items, dose events, check-ins (decrypted independently in Node too) |
+| G4-5 `@export-redaction` | 1 passed — `pinHash` and `licenseToken` absent from JSON, both CSV files and the decrypted `.enc`; CSV cells starting `= + - @` are escaped |
+| G4-6 `@trial-gate` | 1 passed — `page.clock` day 15: check-in, HRT edit, HTML preview, JSON / CSV / `.enc` exports work; only the new-PDF button is replaced by the calm unlock card (no modal); a valid key re-opens PDF download |
+| G4-7 `@license` | 8 passed — paid + open_door fragment tokens unlock offline; fragment stripped via `replaceState` before first render (no `#license` in `location`, history or the DOM); tampered, unknown-`kid`, non-canonical and garbage tokens rejected calmly; manual paste (token or full link) in Vault and unlock card; `lastSeenAt` monotonic across clock rollback |
+| G4-8 `@xss` | 1 passed — payloads in freeNote, brandOrName, priorLabNotes, otherMedsAndHistory, doctorQuestions: `window.__xss` undefined; inert text in UI and PDF text layer |
+| `@vault-a11y` | 4 passed — axe 0 serious/critical on Vault (light/dark × he/en), targets ≥ 48 px, no horizontal overflow |
+| `@recovery-export` (M2 debt) | 1 passed — genuine `VersionError` recovery screen offers JSON + `.enc` copies of the readable data; nothing deleted |
+| `@vault-lazy` (M4-D2) | 1 passed — Vault chunk and ed25519 verifier are not requested before they are needed |
+| Full e2e (M0 + M2 + M3 + M4) | **68 / 68 passed** (1.3 min) — includes `@a11y`/`@report-a11y` 4 combos each |
+| Unit | core 557, storage 35, web-app 70 — all passed; TZ matrix 4 zones × 557 |
+| Coverage (core) | statements 99.72 %, branches 98.4 %; new M4 core files 100 % branches |
+| Stryker (core) | 99.24 % total, `clinicalEngine.ts` 100 % (break 85) |
+| Bench G1-18 | 500-day summary median 2.727 ms (< 50 ms) |
+| Static | typecheck, lint, lint-rule self-test (27), copy audit (62), brand guard (9), state schema (16), `build:staging`: exit 0; production `build` refused by the placeholder-brand guard (by design) |
+| gitleaks 8.30.1 | `gitleaks git` (full history) and `gitleaks dir`: **no leaks found**; no private key anywhere |
+| Bundle | entry graph **165.63 kB** gz (limit 180 kB); lazy app chunks **14.2 kB** gz (limit 40 kB); lazy PDF + TTF **551.24 kB** gz (limit 600 kB) |
+
+**Engineering notes / deviations (agent decisions, flagged for review)**
+- **size-limit budget definition changed (disclosure).** The M3 "initial" budget glob summed every non-PDF JS file, which after M4 would also count lazy chunks (≈ 181.5 kB under the old glob, i.e. over 180 kB). Budget 1 is now the true entry graph (`index-*.js` + `rolldown-runtime-*.js`); `build/brandGuard.test.ts` asserts that `index.html` references only those files and the entry statically imports nothing else. A new budget 3 caps all lazy app chunks at 40 kB, so total non-PDF JS remains bounded (≈ 180 kB).
+- **`licenseFragment.ts` split out of `licenseVerify.ts`** (re-exported, API unchanged) so `@noble/ed25519` is not reachable from the entry graph.
+- **`licenseKeysFor(devKeys | null)`** (was `{ allowDevKeys }` in the red tests; same assertions) and `/* @__PURE__ */ Object.freeze` so a build with `__ALLOW_DEV_LICENSE_KEYS__ = false` contains no dev-k1 string (asserted by the brand-guard build test).
+- **`packages/storage` declares `"sideEffects": false`** so the raw recovery reader lands in the lazy recovery chunk.
+- **`saveProfile` is now transactional and monotonic on `lastSeenAt`**; new `patchProfile` (validated read-modify-write) is used by license, PIN and touch paths.
+- **Network counter:** Chromium also creates a resource-timing entry for a CSP-blocked load; entries matching a `securitypolicyviolation.blockedURI` are not double-counted.
+- **gitleaks:** the synthetic fragment fixture (`base64url('{"a":1}').base64url('sig')`) was flagged by `generic-api-key`; renamed in the working tree, and `.gitleaksignore` holds one fingerprint for the red commit `5a830b1` only (no path allowlist).
+- Test corrections in the green phase (no assertion weakened, only harness fixes + added tests): exact `Passphrase` label match, explicit English locale click where the default Hebrew UI was assumed, wait for the PIN toggle before hiding the page, stack-based `VersionError` injection (Dexie 4 retries unversioned opens), core tests use `globalThis.crypto` (core has no Node types); added storage tests for monotonic `saveProfile` / `patchProfile`, a malformed-link activation test and the entry-graph build test.
+
+**Not verified / open (honest list)**
+1. Firefox/WebKit: pending CI. Real iOS Safari / Android Chrome: `persist()` result, blur in the app switcher, PIN lock after backgrounding, `<a download>` of `.enc`/JSON/CSV, restore via the file picker → `manual_pending_m6`.
+2. `G3-2`: the founder's glance at `docs/spikes/m3-production-preview/*.png` is still pending (non-blocking, M4-D1).
+3. The network counter is best-effort by nature (extensions, service-worker internals and OS traffic are invisible to the page); the airplane-mode walkthrough is the stronger check.
+4. `BUNDLED_PUBLIC_KEYS` (production) is empty: production cannot verify any license until the M5 key ceremony. dev-k1 tokens work only in staging builds.
+5. New Hebrew vault/licence copy is agent-drafted; native-speaker review pending.

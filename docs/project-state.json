@@ -929,102 +929,182 @@
     {
       "id": "M4",
       "title": "Privacy vault, resilience & offline licensing",
-      "status": "pending",
+      "status": "ci_pending",
       "gates": [
         {
           "id": "G4-1",
           "check": "Best-effort network counter + securitypolicyviolation listener; airplane-mode guide present",
           "command": "pnpm e2e --grep @counter",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "5a6d39b",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T20:28:31Z",
+            "notes": "pnpm e2e --grep @counter: 2 passed (he, en). Label Best-effort local check / בדיקה מקומית; 0 foreign requests clean; CSP-blocked cross-origin image counted once via securitypolicyviolation; airplane walkthrough present. Best-effort by nature (see DECISIONS M4 evidence).",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G4-2",
           "check": "navigator.storage.persist() invoked and real result shown",
           "command": "pnpm e2e --grep @persist",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "5a6d39b",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T20:28:31Z",
+            "notes": "pnpm e2e --grep @persist: 3 passed. persist() on boot; real boolean shown (granted / not granted / API absent). Real-device behaviour manual_pending_m6.",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G4-3",
           "check": "Optional PIN + blur on visibilitychange; UI states it is not encryption",
           "command": "pnpm e2e --grep @pin",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "5a6d39b",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T20:28:31Z",
+            "notes": "pnpm e2e --grep @pin: 1 passed. 4-digit PIN, blur on visibilitychange hidden, lock after reload, wrong PIN refused; UI states PIN is not encryption. App-switcher blur on real devices manual_pending_m6.",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G4-4",
           "check": "Seed 90d -> export .enc -> wipe -> restore -> 100% field equality",
           "command": "pnpm e2e --grep @vault-cycle",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "5a6d39b",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T20:28:31Z",
+            "notes": "pnpm e2e --grep @vault-cycle: 1 passed. Seed 90d -> .enc (real 600k PBKDF2-SHA256 + AES-256-GCM AAD, 172 ms) -> wrong passphrase + tampered file leave DB untouched -> wipe -> atomic restore (1072 ms) -> 100% field equality.",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G4-5",
           "check": "Exports exclude pinHash and licenseToken",
           "command": "pnpm e2e --grep @export-redaction",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "5a6d39b",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T20:28:31Z",
+            "notes": "pnpm e2e --grep @export-redaction: 1 passed. pinHash + licenseToken absent from JSON, both CSVs and decrypted .enc; CSV = + - @ escaped.",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G4-6",
           "check": "Mock-clock day 15: logging + JSON/CSV/.enc export still free; new PDF gated",
           "command": "pnpm e2e --grep @trial-gate",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "5a6d39b",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T20:28:31Z",
+            "notes": "pnpm e2e --grep @trial-gate: 1 passed (page.clock day 15). Check-in, HRT, HTML preview, JSON/CSV/.enc open; only new PDF download gated by calm unlock card (no modal).",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G4-7",
           "check": "Valid fragment token (paid + open_door) unlocks offline; token stripped via replaceState; invalid rejected",
           "command": "pnpm e2e --grep @license",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "5a6d39b",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T20:28:31Z",
+            "notes": "pnpm e2e --grep @license: 8 passed. dev-k1 paid + open_door unlock offline; fragment stripped via replaceState before render; tampered/unknown kid/non-canonical/garbage rejected; manual paste; monotonic lastSeenAt. Production BUNDLED_PUBLIC_KEYS empty until M5 ceremony.",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G4-8",
           "check": "XSS payloads render as inert text in UI and PDF",
           "command": "pnpm e2e --grep @xss",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "5a6d39b",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T20:28:31Z",
+            "notes": "pnpm e2e --grep @xss: 1 passed. Payloads in freeNote, brandOrName, priorLabNotes, otherMedsAndHistory, doctorQuestions: window.__xss undefined; inert text in UI and PDF.",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         }
       ]
