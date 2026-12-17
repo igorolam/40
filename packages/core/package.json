@@ -8,7 +8,9 @@
     ".": "./src/index.ts",
     "./i18n/he.json": "./src/i18n/he.json",
     "./i18n/en.json": "./src/i18n/en.json",
-    "./testing": "./src/testing/reportFixtures.ts"
+    "./testing": "./src/testing/reportFixtures.ts",
+    "./license-sign": "./src/licenseSign.ts",
+    "./sample": "./src/sampleReport.ts"
   },
   "scripts": {
     "test": "vitest run",

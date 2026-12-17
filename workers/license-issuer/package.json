@@ -1,0 +1,20 @@
+{
+  "name": "@app/license-issuer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "build": "node --experimental-strip-types --no-warnings scripts/build.ts --env production",
+    "build:staging": "node --experimental-strip-types --no-warnings scripts/build.ts --env staging"
+  },
+  "dependencies": {
+    "@app/core": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "miniflare": "4.20260730.0",
+    "vitest": "5.1.2"
+  }
+}

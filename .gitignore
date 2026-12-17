@@ -38,3 +38,8 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# --- M5: build outputs ---
+dist-ssr/
+dist-scan/
+lighthouse-results/

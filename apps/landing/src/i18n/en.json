@@ -1,0 +1,132 @@
+{
+  "meta": {
+    "home": { "title": "{brand} — hormone therapy & symptom log for your doctor", "description": "A private log for perimenopause, menopause and hormone therapy: 5 seconds a day, one A4 page for your doctor. No account, no tracking — your data stays on your phone." },
+    "privacy": { "title": "Privacy Policy — {brand}", "description": "What {brand} processes (almost nothing): your log stays on your device, the website sets no cookies, and license emails are used once, in memory only." },
+    "terms": { "title": "Terms of Use — {brand}", "description": "Terms of use for {brand}: for adults 18+, a factual personal log that does not diagnose or give medical advice, with an offline license." },
+    "refund": { "title": "30-Day Refund Policy — {brand}", "description": "Full refund within 30 days of purchase, no questions asked. Offline licenses keep working after a refund because they cannot be revoked remotely." }
+  },
+  "nav": { "skip": "Skip to content", "home": "{brand} home", "langSwitch": "עברית", "langSwitchLabel": "האתר בעברית" },
+  "hero": {
+    "eyebrow": "A private log for perimenopause, menopause and hormone therapy (HRT/MHT)",
+    "title": "Feel like yourself again",
+    "lead": "It's not all in your head. Your symptoms are real, and every dose change matters. Log in 5 seconds a day and bring a clear picture to your doctor.",
+    "cta": "Start your {days}-day free trial",
+    "ctaNote": "No credit card, no account, no sign-up. Your data stays on your device."
+  },
+  "sample": {
+    "title": "A clear picture for your doctor",
+    "lead": "Arrive at your appointment calm, clear, and with all your data on one page.",
+    "note": "This is a sample with made-up data. It is exactly the report your own device builds — one A4 page, in English or Hebrew.",
+    "badge": "Sample data",
+    "toggleLabel": "Sample report language",
+    "toggleHe": "עברית",
+    "toggleEn": "English",
+    "previewLabel": "Sample doctor report (A4 preview)",
+    "downloadHe": "Download the sample PDF (Hebrew)",
+    "downloadEn": "Download the sample PDF (English)",
+    "points": [
+      "Exact doses for gels, patches and capsules — 1.5 pumps stays 1.5 pumps",
+      "A timeline of every dose change",
+      "A bleeding table with context from the therapy dates you logged",
+      "Symptom averages, earlier vs. recent, with the number of days (n)"
+    ]
+  },
+  "privacy": {
+    "title": "Privacy you can check yourself",
+    "lead": "We have no server that holds your log. The app keeps working in airplane mode.",
+    "caption": "How {brand} compares with many tracking apps",
+    "colFeature": "Question",
+    "colTypical": "Many tracking apps",
+    "colOurs": "{brand}",
+    "rows": [
+      { "feature": "Account and sign-up", "typical": "Usually required", "ours": "Not needed" },
+      { "feature": "Where your log is stored", "typical": "On company servers", "ours": "Only on your device" },
+      { "feature": "Analytics and ad pixels", "typical": "Common", "ours": "None — zero third-party requests" },
+      { "feature": "Cookies", "typical": "Common", "ours": "None, not even on this website" },
+      { "feature": "Backup", "typical": "In the company's cloud", "ours": "An encrypted file you keep (AES-256)" },
+      { "feature": "Works without internet", "typical": "Often not", "ours": "Yes" }
+    ],
+    "proofTitle": "How to check it yourself",
+    "proof": [
+      "Turn on airplane mode and keep logging — everything still works, including the PDF.",
+      "The Vault tab shows a local network counter (a best-effort check, not a promise).",
+      "The app's Content Security Policy only allows connections to its own origin.",
+      "We say it plainly: the browser database is not encrypted at rest. That's why there is a privacy PIN and an encrypted backup."
+    ]
+  },
+  "story": {
+    "title": "Why we built it",
+    "body": [
+      "Appointments are short, and three months of days shrink to two minutes of memory. We wanted every woman to walk in with facts instead of guesses.",
+      "So the log records facts only — no diagnoses, no scores, no dose advice. Decisions stay between you and your clinician."
+    ]
+  },
+  "pricing": {
+    "title": "A fair price, once",
+    "price": "{price} one-time payment",
+    "priceAlt": "or {priceAlt}",
+    "points": [
+      "{days} full days free, no credit card",
+      "Daily logging and every export (JSON, CSV, encrypted backup) stay free forever",
+      "Only creating a new PDF after the trial needs a license",
+      "Full refund within {refundDays} days"
+    ],
+    "placeholderNote": "Pre-launch price; the final price is set before launch.",
+    "cta": "Start free — no card"
+  },
+  "openDoor": {
+    "title": "Our Open Door policy",
+    "body": "If the price doesn't work for you right now, write to {email} and we'll send you a free key. No questions, no proof needed."
+  },
+  "faq": {
+    "title": "Fair questions",
+    "items": [
+      { "q": "Does the app diagnose anything or suggest doses?", "a": "No. It is a factual log only: it summarizes what you recorded. It does not diagnose, score or recommend doses. Every medical decision is between you and your clinician." },
+      { "q": "Where is my data stored?", "a": "Only on your device, in your browser. There is no account and no server that receives your log. You can download an encrypted backup at any time and keep it wherever you like." },
+      { "q": "What happens after the {days} days?", "a": "Daily logging and all exports keep working for free. Only creating a new PDF for your doctor needs a one-time license." },
+      { "q": "What if I change phones or clear my browser?", "a": "Download an encrypted backup (.enc) and restore it on the new device. Without that backup we cannot recover your data — it was never with us." },
+      { "q": "What if it isn't right for me?", "a": "Full refund within {refundDays} days. Good to know: the license works offline, so it cannot be revoked remotely — it stays with you even after a refund." }
+    ]
+  },
+  "footer": {
+    "disclaimer": "A personal log for factual records. Not a medical device; it does not diagnose or give medical advice. For adults 18 and over.",
+    "noTracking": "This website uses no cookies, no analytics and no pixels.",
+    "legalNav": "Legal",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "refund": "Refund Policy",
+    "support": "Support: {email}"
+  },
+  "legal": {
+    "draft": "Draft — pending legal review before launch.",
+    "back": "Back to the home page",
+    "privacy": {
+      "title": "Privacy Policy",
+      "sections": [
+        { "h": "The short version", "p": ["Your log (symptoms, doses, bleeding, notes) is stored only on your device. We cannot see it, and we never receive it.", "This website and the app use no cookies, no analytics, no advertising pixels and no third-party fonts or scripts."] },
+        { "h": "The app", "p": ["The app runs in your browser and stores data in your browser's database on your device. That database is not encrypted at rest; an optional PIN hides the screen from glances, and backups you download are encrypted with your passphrase.", "We cannot recover lost data or a forgotten backup passphrase, because we never hold either."] },
+        { "h": "Purchases and license emails", "p": ["Payments are handled by our payment provider (Merchant of Record), which keeps the invoice and tax records under its own privacy policy.", "To send your license, our license service receives your email address from the payment provider and passes it to our email provider in memory only. We do not store your email. We keep only a one-way hash of the purchase event, the license type and the time, to avoid sending a license twice."] },
+        { "h": "Hosting logs", "p": ["Like any website, our hosting provider may process technical request data such as IP addresses for security. We do not use it for profiling or advertising. The retention period will be stated here after legal review."] },
+        { "h": "Your rights and contact", "p": ["Questions or requests: {email}. This policy is written to align with the Israeli Privacy Protection Law (including Amendment 13) and will be finalized after legal review."] }
+      ]
+    },
+    "terms": {
+      "title": "Terms of Use",
+      "sections": [
+        { "h": "Adults 18+ only", "p": ["{brand} is intended for adults aged 18 and over. By using it you confirm that you are 18 or older."] },
+        { "h": "Not medical advice", "p": ["{brand} is a personal, factual log. It does not diagnose, treat or prevent any condition, does not give medical or dosing advice, and is not a substitute for a clinician. The report summarizes only what you recorded.", "Consult your clinician for any unexpected or concerning bleeding, or any other health concern. In an emergency, contact emergency services."] },
+        { "h": "Your data, your responsibility", "p": ["Data is stored only on your device. Clearing your browser, losing your device or forgetting your backup passphrase can mean permanent loss. Please keep encrypted backups."] },
+        { "h": "License", "p": ["A license unlocks creating new PDF reports after the {days}-day trial. Daily logging and all exports remain free. Licenses are verified offline on your device and cannot be revoked remotely, including after a refund."] },
+        { "h": "Changes and contact", "p": ["These terms will be finalized after legal review before launch. Contact: {email}."] }
+      ]
+    },
+    "refund": {
+      "title": "30-Day Refund Policy",
+      "sections": [
+        { "h": "Full refund, no questions", "p": ["If {brand} isn't right for you, ask for a full refund within {refundDays} days of purchase by writing to {email}. No questions asked."] },
+        { "h": "What happens to the license", "p": ["Licenses are verified offline on your device, so they cannot be revoked remotely. Your license keeps working after a refund. We prefer that honesty over an app that phones home."] },
+        { "h": "How refunds are paid", "p": ["Refunds are issued by our payment provider to the original payment method. Timing depends on your bank or card issuer."] }
+      ]
+    }
+  }
+}
