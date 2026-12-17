@@ -4,5 +4,20 @@
   "boot.disclaimer": "זהו יומן עובדתי בלבד. הוא אינו מאבחן ואינו מייעץ.",
   "boot.locale.label": "שפה",
   "boot.locale.he": "עברית",
-  "boot.locale.en": "English"
+  "boot.locale.en": "English",
+  "clinical.disclaimer": "תיעוד עובדתי של מה שרשמת. הוא אינו מאבחן ואינו נותן המלצות מינון.",
+  "clinical.safetyFooter": "התייעצי עם הצוות הרפואי שלך בכל דימום לא צפוי או מדאיג",
+  "clinical.window.initiation.within": "בתוך {days} הימים הראשונים מתחילת טיפול הורמונלי מערכתי",
+  "clinical.window.initiation.beyond": "יותר מ־{days} ימים מתחילת טיפול הורמונלי מערכתי",
+  "clinical.window.change.within": "בתוך {days} ימים משינוי מינון או צורת מתן מערכתי",
+  "clinical.window.change.beyond": "יותר מ־{days} ימים מהשינוי האחרון במינון או בצורת המתן המערכתי",
+  "clinical.context.contraception": "נרשם אמצעי מניעה הורמונלי — חלונות הדימום של טיפול הורמונלי לא חושבו",
+  "clinical.context.noSystemicHrt": "לא נרשם טיפול הורמונלי מערכתי בתאריך זה",
+  "clinical.cyclical.duration.one": "משך הפרוגסטוגן המחזורי שנרשם: יום אחד",
+  "clinical.cyclical.duration.two": "משך הפרוגסטוגן המחזורי שנרשם: יומיים",
+  "clinical.cyclical.duration.other": "משך הפרוגסטוגן המחזורי שנרשם: {count} ימים",
+  "clinical.severity.0": "ללא",
+  "clinical.severity.1": "קל",
+  "clinical.severity.2": "בינוני",
+  "clinical.severity.3": "חמור"
 }

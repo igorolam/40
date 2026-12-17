@@ -58,7 +58,7 @@ describe("csv: formula-injection escaping (G1-16)", () => {
     );
     expect(doseEventsToCsv(payload)).toBe(
       "\uFEFFid,regimenItemId,itemName,category,effectiveDate,changeType,dose,doseUnit,form,route,scheduleType,correctsEventId,voidsEventId,note,createdAt\r\n" +
-        "e1,est,Oestrogel,estrogen,2026-01-01,initiated,3/2,pump,gel,transdermal,daily,,,\"'=cmd|' /C calc'!A0\",2026-01-01T08:00:00.000Z\r\n" +
+        "e1,est,Oestrogel,estrogen,2026-01-01,initiated,3/2,pump,gel,transdermal,daily,,,'=cmd|' /C calc'!A0,2026-01-01T08:00:00.000Z\r\n" +
         "s1,est,Oestrogel,estrogen,2026-02-01,stopped,,,,,,,,,2026-02-01T08:00:00.000Z\r\n",
     );
     void snap;

@@ -20,8 +20,8 @@ dev-dist/
 
 # --- Test & coverage artifacts ---
 coverage/
-reports/mutation/
-.stryker-tmp/
+**/reports/mutation/
+**/.stryker-tmp/
 playwright-report/
 test-results/
 blob-report/

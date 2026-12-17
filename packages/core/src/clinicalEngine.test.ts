@@ -1,3 +1,4 @@
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { addDays, type CivilDate } from "./civilDate.ts";
 import {
@@ -308,5 +309,109 @@ describe("summary: non-diagnostic factual aggregates", () => {
     expect(s.symptoms).toEqual([]);
     expect(s.cyclicalNotes).toEqual([]);
     expect(() => summarize({ ...ctx(), checkIns: [], from: cd("2026-02-01"), to: cd("2026-01-31") })).toThrow(RangeError);
+  });
+});
+
+describe("clock/summary: mutation-hardening", () => {
+  it("clock: events are folded in effective-date order even when appended out of order (back-dated entry)", () => {
+    const c = ctx({
+      events: [
+        makeEvent({ id: "init", effectiveDate: START, createdAt: "2026-01-01T08:00:00.000Z" }),
+        makeEvent({ id: "mar", changeType: "dose_changed", effectiveDate: cd("2026-03-01"), snapshot: snap(2, 1), createdAt: "2026-03-01T08:00:00.000Z" }),
+        makeEvent({ id: "feb", changeType: "dose_changed", effectiveDate: cd("2026-02-01"), snapshot: snap(5, 4), createdAt: "2026-04-01T08:00:00.000Z" }),
+      ],
+    });
+    expect(systemicClockAt(c, cd("2026-03-15"))).toEqual({ episodeStart: START, lastChange: cd("2026-03-01") });
+    expect(systemicClockAt(c, cd("2026-02-15"))).toEqual({ episodeStart: START, lastChange: cd("2026-02-01") });
+  });
+  it("clock: same-day events are ordered by createdAt, not array position", () => {
+    const c = ctx({
+      events: [
+        makeEvent({ id: "init", effectiveDate: START, createdAt: "2026-01-01T08:00:00.000Z" }),
+        makeEvent({ id: "r", effectiveDate: day(100), createdAt: "2026-04-11T09:00:00.000Z" }),
+        makeStop("s", day(100), "2026-04-11T08:00:00.000Z"),
+      ],
+    });
+    expect(systemicClockAt(c, day(101))).toEqual({ episodeStart: day(100), lastChange: day(100) });
+  });
+  it("context: null profile is handled everywhere (no throw)", () => {
+    const cyc = makeItem({ id: "pro", category: "progestogen", cyclicalStartDay: 1, cyclicalDurationDays: 5 });
+    const events = [makeEvent({ id: "p", regimenItemId: "pro", snapshot: snap(1, 1, { scheduleType: "cyclical" }) })];
+    const c = ctx({ profile: null, items: [cyc], events });
+    expect(progestogenPhaseOn(c, "pro", cd("2026-01-02"))).toBe("on");
+    expect(cyclicalProgestogenNotes(c, cd("2026-01-02"))).toHaveLength(1);
+    expect(summarize({ ...c, checkIns: [], from: START, to: START }).symptoms).toEqual([]);
+  });
+  it("context: phase mapping requires a start day even when the item is cyclical and active", () => {
+    const noStart = makeItem({ id: "pro", category: "progestogen", cyclicalDurationDays: 12 });
+    const events = [makeEvent({ id: "p", regimenItemId: "pro", snapshot: snap(1, 1, { scheduleType: "cyclical" }) })];
+    expect(progestogenPhaseOn(ctx({ items: [noStart], events }), "pro", cd("2026-01-15"))).toBeNull();
+  });
+  it("context: cyclical notes only for progestogen items with a logged duration", () => {
+    const cyclicalSnap = snap(1, 1, { scheduleType: "cyclical" });
+    const estShort = makeItem({ id: "est", category: "estrogen", cyclicalStartDay: 1, cyclicalDurationDays: 5 });
+    expect(cyclicalProgestogenNotes(ctx({ items: [estShort], events: [makeEvent({ id: "e", snapshot: cyclicalSnap })] }), cd("2026-01-10"))).toEqual([]);
+    const proNoDuration = makeItem({ id: "pro", category: "progestogen", cyclicalStartDay: 1 });
+    expect(cyclicalProgestogenNotes(ctx({ items: [proNoDuration], events: [makeEvent({ id: "p", regimenItemId: "pro", snapshot: cyclicalSnap })] }), cd("2026-01-10"))).toEqual([]);
+  });
+  it("summary: single-day period is valid; inverted period message is specific", () => {
+    expect(summarize({ ...ctx(), checkIns: [], from: START, to: START }).period).toEqual({ from: START, to: START, days: 1 });
+    expect(() => summarize({ ...ctx(), checkIns: [], from: day(1), to: START })).toThrow(/`to` precedes `from`/);
+  });
+  it("summary: check-ins outside [from, to] are excluded and rows are date-sorted", () => {
+    const checkIns = [
+      makeCheckIn("2026-01-20", { bleeding: { intensity: "light" }, symptoms: { hot_flush: 1 } }),
+      makeCheckIn("2025-12-31", { bleeding: { intensity: "heavy" }, symptoms: { hot_flush: 3 }, nightWakingsCount: 9 }),
+      makeCheckIn("2026-01-10", { bleeding: { intensity: "spotting" }, symptoms: { hot_flush: 2 } }),
+      makeCheckIn("2026-02-01", { bleeding: { intensity: "heavy" }, symptoms: { hot_flush: 3 } }),
+    ];
+    const s = summarize({ ...ctx(), profile: { trackedSymptomIds: ["hot_flush"] }, checkIns, from: START, to: cd("2026-01-31") });
+    expect(s.bleeding.map((b) => [b.date, b.intensity])).toEqual([["2026-01-10", "spotting"], ["2026-01-20", "light"]]);
+    expect(s.symptoms[0]!.baseline).toEqual({ mean: { num: 3, den: 2 }, n: 2 });
+    expect(s.nightWakings.every((w) => w.n === 0)).toBe(true);
+  });
+  it("summary: a check-in exactly on the first day of the current window counts as current", () => {
+    const to = cd("2026-03-31");
+    const currentStart = addDays(to, 1 - REPORT_COMPARE_WINDOW_DAYS);
+    const s = summarize({ ...ctx(), profile: { trackedSymptomIds: ["sleep"] }, checkIns: [makeCheckIn(currentStart, { symptoms: { sleep: 2 } })], from: START, to });
+    expect(s.symptoms[0]!.current).toEqual({ mean: { num: 2, den: 1 }, n: 1 });
+  });
+  it("summary: adherence for unknown regimen items is ignored", () => {
+    const s = summarize({ ...ctx(), checkIns: [makeCheckIn("2026-01-02", { adherence: [{ regimenItemId: "ghost", status: "taken" }] })], from: START, to: day(5) });
+    expect(s.adherence.map((a) => a.total)).toEqual([0, 0]);
+  });
+  it("summary: bleeding rows omit clots/pain keys when not logged (strict shape)", () => {
+    const s = summarize({ ...ctx(), checkIns: [makeCheckIn("2026-01-05", { bleeding: { intensity: "light" } })], from: START, to: day(10) });
+    expect(s.bleeding[0]).toStrictEqual({ date: "2026-01-05", intensity: "light", window: bleedingWindowAt(ctx(), cd("2026-01-05")) });
+    expect(s.bleeding[0]).not.toHaveProperty("clots");
+    expect(s.bleeding[0]).not.toHaveProperty("pain");
+  });
+});
+
+describe("windows property (fast-check): clinical windows over 1900..2100", () => {
+  it("property: windows follow day <= limit -> within, else beyond, for any start date and offsets", () => {
+    const arbStart = fc.integer({ min: 0, max: 73_000 }).map((n) => addDays(cd("1900-01-01"), n));
+    fc.assert(
+      fc.property(arbStart, fc.integer({ min: 0, max: 400 }), fc.integer({ min: 0, max: 400 }), (start, changeOffset, n) => {
+        const change = addDays(start, changeOffset);
+        const c = ctx({
+          events: [
+            makeEvent({ id: "i", effectiveDate: start, createdAt: "2026-01-01T00:00:00.000Z" }),
+            makeEvent({ id: "c", changeType: "dose_changed", effectiveDate: change, snapshot: snap(2, 1), createdAt: "2026-01-02T00:00:00.000Z" }),
+          ],
+        });
+        const date = addDays(change, n);
+        const w = bleedingWindowAt(c, date);
+        expect(w).toEqual({
+          kind: "hrt_windows",
+          daysSinceInitiation: changeOffset + n,
+          initiation: changeOffset + n <= 180 ? "within" : "beyond",
+          daysSinceLastChange: n,
+          change: n <= 90 ? "within" : "beyond",
+        });
+        expect(bleedingWindowAt(c, addDays(start, -1))).toEqual({ kind: "no_systemic_hrt" });
+      }),
+      { numRuns: 1000 },
+    );
   });
 });

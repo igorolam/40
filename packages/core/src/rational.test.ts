@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { add, compare, equals, formatRational, isReduced, mul, parseRational, rational, sub, sum, ZERO, type Rational } from "./rational.ts";
 
@@ -81,5 +81,31 @@ describe("dose: exact arithmetic (3/2 pumps, 1/8 and 1/10 tube)", () => {
       }),
       { numRuns: 1000 },
     );
+  });
+});
+
+describe("dose: mutation-hardening (boundaries & messages)", () => {
+  const MAX = Number.MAX_SAFE_INTEGER;
+  it("dose: exact safe-integer limits are accepted on both signs and in the denominator", () => {
+    expect(r(-MAX, 1)).toEqual({ num: -MAX, den: 1 });
+    expect(r(MAX, 1)).toEqual({ num: MAX, den: 1 });
+    expect(r(1, MAX)).toEqual({ num: 1, den: MAX });
+  });
+  it("dose: negative overflow is refused", () => {
+    expect(() => sub(r(-MAX, 1), r(1, 1))).toThrow(/rational overflow/);
+    expect(() => add(r(MAX, 1), r(1, 1))).toThrow(/rational overflow/);
+  });
+  it("dose: error messages are specific", () => {
+    expect(() => r(1, 0)).toThrow(/zero denominator/);
+    expect(() => r(1.5, 2)).toThrow(/safe integers/);
+    expect(() => r(1, 2.5)).toThrow(/safe integers/);
+    expect(() => parseRational("x")).toThrow(/invalid rational: "x"/);
+  });
+  it("dose: multi-digit numerators and denominators parse", () => {
+    expect(parseRational("12/35")).toEqual({ num: 12, den: 35 });
+    expect(parseRational("-120")).toEqual({ num: -120, den: 1 });
+  });
+  it("dose: gcd handles negative numerators", () => {
+    expect(r(-4, 6)).toEqual({ num: -2, den: 3 });
   });
 });

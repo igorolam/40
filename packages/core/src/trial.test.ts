@@ -1,6 +1,5 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { civilDateFromLocal } from "./civilDate.ts";
 import type { ExportProfile } from "./schema.ts";
 import { UserProfileSchema } from "./schema.ts";
 import { cd, makeProfile } from "./testing/fixtures.ts";

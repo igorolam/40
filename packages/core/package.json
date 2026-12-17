@@ -3,13 +3,17 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./i18n/he.json": "./src/i18n/he.json",
     "./i18n/en.json": "./src/i18n/en.json"
   },
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "bench": "vitest run --config vitest.bench.config.ts",
+    "mutation": "stryker run"
   },
   "dependencies": {
     "@noble/ed25519": "3.3.0",

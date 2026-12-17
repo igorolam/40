@@ -29,7 +29,13 @@ jobs:
       - run: pnpm lint
       - run: pnpm test:lint-rules
       - run: pnpm test:state-schema
+      - run: pnpm validate:state
       - run: pnpm test:unit
+      # M1 gates (G1-1 coverage, G1-4 TZ matrix, G1-18 perf, G1-2 mutation)
+      - run: pnpm test:coverage
+      - run: pnpm test:tz-matrix
+      - run: pnpm bench
+      - run: pnpm mutation
       - run: pnpm test:brand-guard
       - run: pnpm build:staging
       - run: pnpm size

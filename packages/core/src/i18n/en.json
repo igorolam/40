@@ -4,5 +4,20 @@
   "boot.disclaimer": "This is a factual log only. It does not diagnose or advise.",
   "boot.locale.label": "Language",
   "boot.locale.he": "עברית",
-  "boot.locale.en": "English"
+  "boot.locale.en": "English",
+  "clinical.disclaimer": "A factual log of what you recorded. It does not diagnose or give dose advice.",
+  "clinical.safetyFooter": "Consult your clinician for any unexpected or concerning bleeding",
+  "clinical.window.initiation.within": "Within the first {days} days after starting systemic hormone therapy",
+  "clinical.window.initiation.beyond": "More than {days} days after starting systemic hormone therapy",
+  "clinical.window.change.within": "Within {days} days after a systemic dose or form change",
+  "clinical.window.change.beyond": "More than {days} days after the last systemic dose or form change",
+  "clinical.context.contraception": "Hormonal contraception logged — hormone therapy bleeding windows not applied",
+  "clinical.context.noSystemicHrt": "No systemic hormone therapy logged on this date",
+  "clinical.cyclical.duration.one": "Logged cyclical progestogen duration: {count} day",
+  "clinical.cyclical.duration.two": "Logged cyclical progestogen duration: {count} days",
+  "clinical.cyclical.duration.other": "Logged cyclical progestogen duration: {count} days",
+  "clinical.severity.0": "None",
+  "clinical.severity.1": "Mild",
+  "clinical.severity.2": "Moderate",
+  "clinical.severity.3": "Severe"
 }

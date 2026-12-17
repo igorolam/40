@@ -12,12 +12,16 @@
     "test:lint-rules": "vitest run --root tools/eslint-plugin-calm",
     "test:brand-guard": "vitest run --root apps/web-app --config vitest.brand-guard.config.ts",
     "test:state-schema": "vitest run --root scripts",
-    "test:unit": "pnpm --filter @app/core test && pnpm --filter @app/web-app test:unit",
+    "test:unit": "pnpm --filter @app/core test && pnpm --filter @app/storage test && pnpm --filter @app/web-app test:unit",
     "build": "pnpm --filter @app/web-app build",
     "build:staging": "ALLOW_PLACEHOLDER_BRAND=true pnpm --filter @app/web-app build",
     "size": "pnpm --filter @app/web-app size",
     "e2e": "pnpm --filter @app/web-app e2e",
-    "validate:state": "node --experimental-strip-types scripts/validate-state.ts docs/project-state.json"
+    "validate:state": "node --experimental-strip-types scripts/validate-state.ts docs/project-state.json",
+    "test:tz-matrix": "node scripts/tz-matrix.mjs",
+    "test:coverage": "pnpm --filter @app/core test:coverage",
+    "bench": "pnpm --filter @app/core bench",
+    "mutation": "pnpm --filter @app/core mutation"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

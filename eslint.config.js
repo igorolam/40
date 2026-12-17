@@ -24,6 +24,8 @@ export default tseslint.config(
       "no-new-func": "error",
       "no-restricted-syntax": ["error", ...bannedSyntax],
       "@typescript-eslint/no-explicit-any": "error",
+      // `_`-prefixed bindings and rest-siblings are intentional (e.g. stripping pinHash/licenseToken from exports).
+      "@typescript-eslint/no-unused-vars": ["error", { varsIgnorePattern: "^_", argsIgnorePattern: "^_", ignoreRestSiblings: true }],
     },
   },
   {

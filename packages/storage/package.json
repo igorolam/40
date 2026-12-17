@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "@app/core": "workspace:*",
-    "dexie": "4.4.7"
+    "dexie": "4.4.7",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "5.1.2",

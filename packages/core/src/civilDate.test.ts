@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   addDays,
@@ -122,7 +122,9 @@ describe("civilDate property (fast-check, 1900..2100)", () => {
     );
   });
   it("property: toDayNumber/fromDayNumber are inverse", () => {
-    fc.assert(fc.property(arbCivil, (d) => expect(fromDayNumber(toDayNumber(d))).toBe(d)), { numRuns: 2000 });
+    fc.assert(fc.property(arbCivil, (d) => {
+      expect(fromDayNumber(toDayNumber(d))).toBe(d);
+    }), { numRuns: 2000 });
   });
   it("property: ordering preserved (string order == day-number order == compareCivil)", () => {
     fc.assert(
@@ -168,5 +170,22 @@ describe("civilDate local 'today' (TZ-independent construction)", () => {
   });
   it("rejects invalid Date", () => {
     expect(() => civilDateFromLocal(new Date(Number.NaN))).toThrow(RangeError);
+  });
+});
+
+describe("civilDate: mutation-hardening (messages & non-string inputs)", () => {
+  it("non-strings whose toString() looks like a date are still rejected", () => {
+    expect(isCivilDate(["2026-01-01"])).toBe(false);
+    expect(isCivilDate({ toString: () => "2026-01-01" })).toBe(false);
+  });
+  it("toDayNumber refuses invalid input directly", () => {
+    expect(() => toDayNumber("2026-02-30" as CivilDate)).toThrow(/invalid civil date: "2026-02-30"/);
+  });
+  it("error messages are specific", () => {
+    expect(() => daysInMonth(2026, 13)).toThrow(/month out of range: 13/);
+    expect(() => parseCivilDate("x")).toThrow(/invalid civil date: "x"/);
+    expect(() => fromDayNumber(1.5)).toThrow(/day number out of range: 1.5/);
+    expect(() => addDays(civil(2026, 1, 1), 0.5)).toThrow(/non-integer day offset: 0.5/);
+    expect(() => civilDateFromLocal(new Date(Number.NaN))).toThrow(/invalid Date/);
   });
 });

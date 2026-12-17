@@ -121,13 +121,29 @@ describe("storage: additive migrations (ADR-002)", () => {
     expect(a.isOpen()).toBe(false);
     expect(b.verno).toBe(2);
   });
-  it("storage: opening an older schema against a newer DB raises VersionError (classified for the recovery UI)", async () => {
+  it("storage: rollback — older v1 code opens a DB already upgraded to additive v2 and reads all data (no VersionError)", async () => {
     const deps = freshDeps();
     const b = openVaultDb({ deps, versions: [...DB_VERSIONS, V2] });
-    await b.open();
+    await saveProfile(b, profile());
+    await putCheckIn(b, checkIn("2026-01-01"));
+    const before = JSON.parse(await dump(b)) as Record<string, unknown[]>;
+    delete before["notes"];
     b.close();
     const a = track(openVaultDb({ deps }));
-    const err = await a.open().then(() => null, (e: unknown) => e);
+    await a.open();
+    expect(await dump(a)).toBe(JSON.stringify(before));
+  });
+  it("storage: a genuine IndexedDB VersionError is classified for the recovery UI", async () => {
+    const deps = freshDeps();
+    const openRaw = (version: number) =>
+      new Promise<IDBDatabase>((resolve, reject) => {
+        const req = deps.indexedDB.open("raw-version-probe", version);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    (await openRaw(5)).close();
+    const err = await openRaw(1).then(() => null, (e: unknown) => e);
+    expect((err as { name?: string }).name).toBe("VersionError");
     expect(classifyStorageError(err)).toBe("version");
   });
   it("storage: error classification", () => {

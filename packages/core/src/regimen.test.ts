@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { appendEvent, deriveItemState, eventStatuses, stateEvents } from "./regimen.ts";
 import { cd, makeEvent, makeStop, makeVoid, snap } from "./testing/fixtures.ts";
