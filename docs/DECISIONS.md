@@ -164,3 +164,45 @@ SDD §10 and ADR-001 text list `'unsafe-inline'`/`blob:` as "retained only if pr
 | `AMS_APPOINTMENT_GUIDE` | AMS — Appointment guide: menopause and midlife | undated | https://www.menopause.org.au/images/members/Appointment_guide_Menopause_and_midlife.pdf |
 | `MENOPAUSE_SOCIETY_2024` | The Menopause Society — Preparing for a menopause visit | Feb 2024 | https://menopause.org/wp-content/uploads/press-release/preparing-for-menopause-visit.pdf |
 | `MACCABI_2026` | Maccabi Health Services — menopause consultation; perimenopause bleeding | Aug 2026 | https://www.maccabi4u.co.il/maccabi_circles/women-health/menopause_consultation/ and https://www.maccabi4u.co.il/maccabi_circles/women-health/perimenopause_bleeding/ |
+
+## M1 evidence (verified commit `68324ad`, verification session started 2026-12-17T15:29:48Z)
+
+All commands run locally on Node v22.23.5 against a clean tree after `pnpm install --frozen-lockfile --ignore-scripts`. GitHub Actions still cannot run (billing, see M0 notes); per the founder's M1 approval this does not block M1 because every M1 gate executes in Node. `ciRunUrl` stays `null`.
+
+| Gate | Result |
+|---|---|
+| G1-1 coverage | branches **98.82 %** (420/425), statements 99.54 % — threshold 95 enforced in `packages/core/vitest.config.ts` |
+| G1-2 Stryker | total **99.23 %**; `clinicalEngine.ts` **100 %**, `civilDate.ts` 99.04 %, `rational.ts` 97.48 % (high 90 / low 85 / break 85) |
+| G1-4 TZ matrix | 353/353 in Asia/Jerusalem, America/Los_Angeles, Pacific/Auckland, UTC; negative control (EXPECT_TZ mismatch) exits 1 |
+| G1-12 vault | includes a dedicated full **600,000-iteration** PBKDF2 test (production default policy) |
+| G1-18 perf | 500-day summary median **1.891 ms** over 30 runs (budget < 50 ms) |
+| G1-19 storage | 21 Dexie tests on `fake-indexeddb` |
+| M0 regression | typecheck, lint, lint-rule self-test, state schema, brand guard, `build:staging`, 12 Chromium e2e: all exit 0. Bundle **69.15 kB** gz (baseline 68.35 kB; +0.8 kB = new `clinical.*` i18n strings) |
+
+TDD order is visible in history: `06f22bb` (decisions + threshold) → `2afd14c` (failing tests, red) → `9aa0d4c` (implementation) → `68324ad` (lint fix in TZ script).
+
+**Equivalent mutants (M1-D2: documented, not "fixed" by weakening tests)**
+1. `civilDate.ts` `minCivil`: `<= 0` → `< 0` — on a tie both branches return the identical string.
+2. `civilDate.ts` `maxCivil`: `>= 0` → `> 0` — same reasoning.
+3. `rational.ts` `gcd`: `a < 0n` → `a <= 0n` — `-0n === 0n`.
+4. `rational.ts` `fromBig`: `d < 0n` → `d <= 0n` — `d === 0n` is rejected on the previous line.
+5. `rational.ts` `isReduced`: `reduced.num === r.num` → `true` — for `den > 0`, `reduced.den === den` implies gcd 1, hence equal numerators.
+
+**Engineering notes / deviations (agent decisions, flagged for review)**
+- `HrtRegimenItem.category` adds `local_vaginal`, `non_hormonal` (FD-5); presets lists themselves are M2 UI data and were not added.
+- Event semantics: void events are pure meta-events (no snapshot); void-of-void undoes; correction chains keep the newest; voiding a correction restores its target; references must point to earlier-created events of the same item; at most one live reference per target. Initiation clock = start of the current systemic *episode* (any estrogen/progestogen active); adding a second systemic item while one is active resets the change clock only. **Clinical interpretation pending clinician sign-off.**
+- Cyclical progestogen phase mapping uses calendar-month days without wrap-around (start 1–28, duration 1–28). Pending clinician review.
+- Exports neutralise `licenseStatus` to `"trial"` in addition to stripping `pinHash`/`licenseToken` (a license is only ever proven by its token, which never leaves the device); restore recomputes status.
+- `BUNDLED_PUBLIC_KEYS` is intentionally empty until the M5 key ceremony → every token is rejected by default (fail closed).
+- `HrtRegimenItem`/check-in Zod bounds (e.g. dose numerator ≤ 100,000, denominator ≤ 1000, night wakings ≤ 30, brand name ≤ 80 graphemes) are engineering limits, not clinical constants.
+- ESLint `no-unused-vars` now ignores `_`-prefixed bindings and rest siblings (needed for the `pinHash`/`licenseToken` stripping idiom). No security rule was relaxed.
+- `@app/core` is `"sideEffects": false` (without it the M0 boot bundle grew to 98.41 kB because the barrel pulled Zod/noble).
+- TS parameter properties are avoided in `@app/core`/`@app/storage`: `vite.config.ts` loads core through Node strip-types, which rejects them.
+- Test corrections during green phase (expectations, not assertions weakened): one CSV expectation wrongly assumed RFC 4180 quoting for a cell without `,`/`"`/newline; one storage test assumed Dexie 4 raises `VersionError` when v1 code opens an additive-v2 DB — it does not (it opens and reads all data, which is exactly the rollback property ADR-002 wants). That test now asserts the rollback read, and a separate test classifies a genuine IndexedDB `VersionError`.
+- Dependabot schedule → monthly (M1-D7).
+
+**Not verified / open (honest list)**
+1. Clinical source *content* was not read by the agent; constant-to-source mapping is an assumption until clinician + legal sign-off (Ring 2 gate).
+2. Hebrew clinical strings are agent-drafted (feminine forms, `התייעצי`); native-speaker + clinician review required. They are snapshot-locked so any change is deliberate.
+3. Web Crypto, `Intl.Segmenter` and `Intl.PluralRules` were exercised in Node only. Real browsers (incl. iOS Safari, where `Intl.Segmenter` needs iOS ≥ 14.5) are `manual_pending_m6`; storage ran on `fake-indexeddb`, real-browser IndexedDB E2E starts in M2.
+4. No CI run exists for M1 (GitHub Actions billing).

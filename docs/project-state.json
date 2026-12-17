@@ -247,234 +247,367 @@
     {
       "id": "M1",
       "title": "Pure TDD domain core, clinical engine, storage, vault, license verifier",
-      "status": "pending",
+      "status": "passed",
       "gates": [
         {
           "id": "G1-1",
           "check": "packages/core branch coverage >= 95% (explicit exclusion list)",
-          "command": "pnpm --filter core test --coverage",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/core test:coverage",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "v8 coverage on packages/core: branches 98.82% (420/425), statements 99.54%, lines/functions >= 95%; thresholds 95/95/95/95 enforced in vitest.config.ts; exclusions: *.test.ts, *.perf.ts, env.d.ts, index.ts (barrel), src/testing/** (fixtures)",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-2",
           "check": "Stryker mutation testing on clinicalEngine.ts (threshold recorded in DECISIONS.md)",
-          "command": "pnpm --filter core mutation",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/core mutation",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "Stryker 10.1.1 (vitest runner, perTest) on clinicalEngine.ts/civilDate.ts/rational.ts: total 99.23% (643 killed, 4 timeout, 5 survived, 0 no-cov); clinicalEngine.ts 100.00%, civilDate.ts 99.04%, rational.ts 97.48%; thresholds high 90 / low 85 / break 85 (M1-D2, recorded in commit 06f22bb before implementation); 5 survivors are documented equivalent mutants (DECISIONS.md M1 evidence)",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-3",
           "check": "fast-check property tests: civil dates & clinical windows",
-          "command": "pnpm --filter core test --grep property",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/core exec vitest run -t property",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "10 fast-check properties: addDays/diffDays round-trip, toDayNumber/fromDayNumber inverse, ordering, gap-free 1900..2100 walk (73,414 days), clinical windows over random start dates 1900..2100 (1000 runs), rational add, event-log append-only, trial clock rollback",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-4",
           "check": "Vitest TZ matrix passes: Asia/Jerusalem, America/Los_Angeles, Pacific/Auckland, UTC",
           "command": "pnpm test:tz-matrix",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "353/353 core tests pass in each of Asia/Jerusalem, America/Los_Angeles, Pacific/Auckland, UTC (TZ set before process start; EXPECT_TZ asserted in dst.test.ts). Negative control: TZ=UTC EXPECT_TZ=Asia/Jerusalem -> exit 1",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-5",
           "check": "DST transitions (Israel Mar/Oct) never shift civil dates",
-          "command": "pnpm --filter core test --grep dst",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/core exec vitest run -t dst",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "hourly instant walk across 2025/2026/2027 Israel spring/fall transitions: civil dates monotone, gap-free, never duplicated; run under all 4 TZ-matrix zones",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-6",
           "check": "Rational doses exact: 3/2 pumps, 1/8 and 1/10 tube",
-          "command": "pnpm --filter core test --grep dose",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/core exec vitest run -t dose",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "3/2 pumps, 1/8 and 1/10 tube exact (BigInt-backed, overflow refused); 10 x 1/10 = 1 exactly; round-trip export -> .enc -> decrypt -> Zod unchanged",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-7",
           "check": "Event-sourced regimen: derived current dose; voidsEventId/correctsEventId honored",
-          "command": "pnpm --filter core test --grep events",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/core exec vitest run -t events",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "derived dose = last active event; voidsEventId removes; void-of-void restores; correctsEventId replaces (chains keep newest); property: history length never decreases, fold never mutates",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-8",
           "check": "Window boundaries: day 90 within / 91 beyond; day 180 within / 181 beyond",
-          "command": "pnpm --filter core test --grep windows",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/core exec vitest run -t windows",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "change: day 0/89/90 within, 91/92 beyond; initiation: 0/1/179/180 within, 181/400 beyond",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-9",
           "check": "Clock reset only by estrogen/progestogen events; stop->restart starts fresh 180d clock",
-          "command": "pnpm --filter core test --grep clock",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/core exec vitest run -t clock",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "only active estrogen/progestogen initiated/dose_changed/form_changed reset; testosterone, supplement, local_vaginal, non_hormonal, other x 3 change types do NOT reset (15 cases); voided change does not reset; stop -> restart = fresh 180-day clock",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-10",
           "check": "hasUterus=false hides progestogen mapping; hormonal contraception suppresses HRT window flags",
-          "command": "pnpm --filter core test --grep context",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/core exec vitest run -t context",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "hasUterus=false -> hidden window notes + no progestogen phase mapping/cyclical notes; contraception -> neutral label, no HRT flags; no-uterus precedence; unsure/unknown keep windows",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-11",
           "check": "Clinical strings snapshot-locked; every clinicalRules entry has source metadata",
-          "command": "pnpm --filter core test --grep clinical-strings",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/core exec vitest run -t clinical-strings",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "every CLINICAL_RULES entry has sourceName/publishedAt/version/url/verificationStatus=url_sourced_pending_clinician_signoff; all 8 founder URLs referenced verbatim; rules + he/en clinical.* strings + rendered strings snapshot-locked",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-12",
           "check": "Vault: wrong password, 1-bit ciphertext/tag/header(AAD) tamper rejected; no plaintext leak",
-          "command": "pnpm --filter core test --grep vault",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/core exec vitest run -t vault",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "wrong password rejected; 1-bit flips in salt, iv, ciphertext (first/middle), tag (first/last byte) and iterations header rejected; AAD binding proven (decrypt without AAD fails); no plaintext markers in .enc; dedicated FULL 600,000-iteration PBKDF2 test (default production policy) incl. header/IV/ciphertext/tag tamper + wrong password",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-13",
           "check": "Restore atomic: >10 MB rejected; Zod .strict() failure leaves DB untouched",
-          "command": "pnpm --filter storage test --grep restore",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/storage exec vitest run -t restore",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "fake-indexeddb: >10 MB (real 10 MiB+1 plaintext) and oversize envelope rejected; 4 Zod .strict() failures, wrong password, bad magic and an injected mid-transaction bulkAdd failure all leave the DB byte-identical (full-table dump compare); success keeps earliest trialStartedAt, valid license and device PIN",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-14",
           "check": "Ed25519: valid paid/open_door accepted; 1-bit tamper, unknown kid rejected",
-          "command": "pnpm --filter core test --grep license",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/core exec vitest run -t license",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "paid + open_door accepted; every payload byte and all 64 signature bytes 1-bit tampered -> rejected; unknown kid (incl. prototype key) rejected; kid rotation; non-canonical payload rejected; fragment-only extraction",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-15",
           "check": "Trial: clock rollback cannot extend; restore keeps earliest trialStartedAt",
-          "command": "pnpm --filter core test --grep trial",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/core exec vitest run -t trial",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "clock moved back never reduces elapsed days (property); restore keeps earliest trialStartedAt; imported licensed claim without token not trusted",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-16",
           "check": "CSV formula-injection escaping",
-          "command": "pnpm --filter core test --grep csv",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/core exec vitest run -t csv",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "cells starting = + - @ \\t \\r prefixed with ', then RFC 4180 quoting; check-in and dose-event CSV verified byte-for-byte; no pinHash/licenseToken in CSV",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-17",
           "check": "freeNote 280 grapheme limit via Intl.Segmenter",
-          "command": "pnpm --filter core test --grep grapheme",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/core exec vitest run -t grapheme",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "Intl.Segmenter: 280 clusters of ZWJ family emoji / flags / Hebrew niqqud / skin-tone emoji / ASCII accepted, 281 rejected; enforced in Zod for freeNote and notes",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-18",
           "check": "500-day summary median < 50 ms",
-          "command": "pnpm --filter core bench",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/core bench",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "500-day summary (500 check-ins, 3 items, 20 events): median 1.891 ms, min 1.343 ms, max 3.674 ms over 30 runs (budget < 50 ms)",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G1-19",
           "check": "Storage: fake-indexeddb unit tests; additive-migration test",
-          "command": "pnpm --filter storage test",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/storage test",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "68324ad",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T15:29:48Z",
+            "notes": "21 Dexie tests on fake-indexeddb: CRUD, append-only events, Zod-before-write, additive v1 -> v2 migration keeps all data, non-additive specs refused, versionchange closes + notifies, v1 code reads an additive-v2 DB (rollback), genuine IndexedDB VersionError classified. Real-browser IndexedDB E2E is deferred to M2 (first UI that writes).",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         }
       ]
