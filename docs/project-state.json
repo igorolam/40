@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "activeMilestone": "M1",
+  "activeMilestone": "M2",
   "milestoneStatusRule": "A milestone is passed only when every gate has status 'passed', passed:true, and non-null evidence.commitSha + evidence.verifiedAt. Derived, never set manually.",
   "milestones": [
     {
@@ -631,7 +631,7 @@
         },
         {
           "id": "G2-2",
-          "check": "'Not on HRT yet' mode hides HRT clutter",
+          "check": "'Not on HRT yet' gentle mode: no adherence controls on Today; HRT tab stays present with gentle options (M2-D1)",
           "command": "pnpm e2e --grep @gentle-mode",
           "status": "pending",
           "passed": false,

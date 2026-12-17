@@ -195,6 +195,17 @@ describe("context: uterus & contraception rules (G1-10)", () => {
     expect(progestogenPhaseOn(on, "pro", cd("2026-01-14"))).toBe("off");
     expect(progestogenPhaseOn(ctx({ items: [cyc], events, profile: { hasUterus: false } }), "pro", cd("2026-01-15"))).toBeNull();
   });
+  it("M2: cyclical_cycle_days is never mapped to calendar phases (needs a clinician-approved cycle-day-1 rule)", () => {
+    const events = [makeEvent({ id: "p", regimenItemId: "pro", snapshot: snap(1, 1, { scheduleType: "cyclical", form: "capsule", route: "oral", doseUnit: "mg" }) })];
+    const cycleDays = makeItem({ id: "pro", category: "progestogen", cyclicalStartDay: 15, cyclicalDurationDays: 12, cyclicalMode: "cycle_days" });
+    const calendar = makeItem({ id: "pro", category: "progestogen", cyclicalStartDay: 15, cyclicalDurationDays: 12, cyclicalMode: "calendar_days" });
+    expect(progestogenPhaseOn(ctx({ items: [cycleDays], events }), "pro", cd("2026-01-15"))).toBeNull();
+    expect(progestogenPhaseOn(ctx({ items: [calendar], events }), "pro", cd("2026-01-15"))).toBe("on");
+    expect(progestogenPhaseOn(ctx({ items: [calendar], events }), "pro", cd("2026-01-27"))).toBe("off");
+    // the factual duration note applies to both modes
+    const short = makeItem({ id: "pro", category: "progestogen", cyclicalStartDay: 15, cyclicalDurationDays: 9, cyclicalMode: "cycle_days" });
+    expect(cyclicalProgestogenNotes(ctx({ items: [short], events }), cd("2026-01-20")).map((n) => n.days)).toEqual([9]);
+  });
   it("context: phase mapping null for non-cyclical, non-progestogen, unknown, inactive items", () => {
     const cycNoDays = makeItem({ id: "pro", category: "progestogen" });
     const daily = [makeEvent({ id: "p", regimenItemId: "pro" })];

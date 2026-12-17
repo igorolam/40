@@ -64,7 +64,7 @@ Playwright E2E date tests repeat with `timezoneId` set to `Asia/Jerusalem` and `
 | ID | Assertion | Pass condition |
 |---|---|---|
 | G2-1 | Check-in taps | typical entry completed in ≤ 5 taps (counted by test) |
-| G2-2 | Gentle mode | HRT tab and adherence controls absent when `isOnHrt=false` |
+| G2-2 | Gentle mode | adherence controls absent from Today when `isOnHrt=false`; HRT tab present with gentle "log a supplement / start tracking" options (M2-D1 refines the original "HRT tab absent") |
 | G2-3 | Dose wizard | event count +1; prior events unchanged |
 | G2-4 | Offline persistence | data present after reload with `setOffline(true)` |
 | G2-5 | Auto-save flush | write committed after `visibilitychange: hidden` / `pagehide` within debounce window; quota error shows calm message |

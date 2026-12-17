@@ -7,6 +7,7 @@ import {
   EXPORT_FORMAT,
   ExportPayloadSchema,
   HrtRegimenItemSchema,
+  CYCLICAL_MODES,
   parseExportPayload,
   REGIMEN_CATEGORIES,
   SCHEMA_VERSION,
@@ -91,6 +92,12 @@ describe("schema: regimen item / profile / check-in", () => {
     expect(HrtRegimenItemSchema.safeParse({ ...makeItem({ id: "i" }), brandOrName: "" }).success).toBe(false);
     expect(HrtRegimenItemSchema.safeParse({ ...makeItem({ id: "i" }), lastPatchSite: "abdomen_left" }).success).toBe(true);
     expect(HrtRegimenItemSchema.safeParse({ ...makeItem({ id: "i" }), lastPatchSite: "arm" }).success).toBe(false);
+  });
+  it("M2 additive: cyclicalMode is optional and limited to calendar_days | cycle_days", () => {
+    expect(CYCLICAL_MODES).toEqual(["calendar_days", "cycle_days"]);
+    expect(HrtRegimenItemSchema.safeParse(makeItem({ id: "i" })).success).toBe(true);
+    for (const cyclicalMode of CYCLICAL_MODES) expect(HrtRegimenItemSchema.safeParse({ ...makeItem({ id: "i" }), cyclicalMode }).success).toBe(true);
+    expect(HrtRegimenItemSchema.safeParse({ ...makeItem({ id: "i" }), cyclicalMode: "lunar" }).success).toBe(false);
   });
   it("profile: max 3 tracked symptoms, max 3 questions, strict", () => {
     expect(UserProfileSchema.safeParse(makeProfile()).success).toBe(true);

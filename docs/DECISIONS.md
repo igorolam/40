@@ -206,3 +206,23 @@ TDD order is visible in history: `06f22bb` (decisions + threshold) → `2afd14c`
 2. Hebrew clinical strings are agent-drafted (feminine forms, `התייעצי`); native-speaker + clinician review required. They are snapshot-locked so any change is deliberate.
 3. Web Crypto, `Intl.Segmenter` and `Intl.PluralRules` were exercised in Node only. Real browsers (incl. iOS Safari, where `Intl.Segmenter` needs iOS ≥ 14.5) are `manual_pending_m6`; storage ran on `fake-indexeddb`, real-browser IndexedDB E2E starts in M2.
 4. No CI run exists for M1 (GitHub Actions billing).
+
+---
+
+## M2 founder decisions (M1 review / M2 approval, 2026-12-17) — recorded BEFORE M2 production code
+
+| # | Decision | Status |
+|---|---|---|
+| M2-D1 | **Bottom navigation:** all 4 tabs ship in M2 — `היום / Today`, `HRT`, `דוח לרופאה / Doctor Report`, `כספת / Vault`. Doctor Report (M3) and Vault (M4) are calm, minimal placeholders so the 4-tab layout, 48px targets and RTL/LTR shell are verified end-to-end now. **Gentle mode** (`isOnHrt === false`): HRT adherence cards are hidden from Today; the HRT tab stays gently accessible with a calm option to log supplements or start tracking HRT anytime. *This refines SDD §5.3 ("hidden in gentle mode") and TEST_PLAN G2-2 ("HRT tab ... absent"); G2-2's pass condition now reads: adherence controls absent from Today, HRT tab present with gentle options.* | Accepted |
+| M2-D2 | **Canonical symptom catalog** in `packages/core/src/symptoms.ts`: exactly 18 founder IDs and labels (feminine Hebrew + plain English), AMS 0–3 severity scale; up to 3 primary symptoms in onboarding + optional per-day add-on on Today. | Accepted |
+| M2-D3 | **Hebrew clinical strings:** M2 does not pause for manual review; the M2 Top-5 report lists the current Hebrew clinical strings from `packages/core` verbatim for one review pass before M3 PDF rendering. | Accepted |
+| M2-D4 | **Guardrails:** Today check-in ≤ 5 taps at 390×844; auto-save 200 ms debounce + immediate flush on `visibilitychange: hidden` and `pagehide`; no streaks, no red overdue badges; calm `QuotaExceededError` / `VersionError` / multi-tab `versionchange` handling. HRT wizard: multi-product, 0.5 gel pump steps (`3/2`), tube fractions (`1/8`, `1/4`, `1/10`), twice-weekly 3.5-day patch schedule with 6-site rotation suggestion, BOTH `cyclical_cycle_days` and `cyclical_calendar_days`, quick-pick presets from `packages/core/src/presets.ts` honouring FD-5 (prefill name/form only, category editable), mixed brand/unit tokens in `<bdi dir="ltr">`. | Accepted |
+| M2-D5 | **Scope lock:** no PDF rendering (M3), no Vault `.enc`/PIN/license UI (M4), no Landing/Worker (M5), no CSP/`_headers` change; initial JS ≤ 180 kB gz. | Accepted |
+
+**Agent judgment calls made before implementation (flagged for founder review):**
+1. **Bleeding default.** `DailyCheckIn.bleeding.intensity` is required by the schema, so a day's draft starts with `"none"` — shown *visibly selected* ("No bleeding"), never hidden. The user sees exactly what will be saved.
+2. **Cyclical modes.** `HrtRegimenItem.cyclicalMode?: "calendar_days" | "cycle_days"` is an additive optional field; absent = `calendar_days` (the M1-approved semantics). `clinicalEngine.progestogenPhaseOn` maps only `calendar_days`; `cycle_days` returns `null` (unmapped) until a clinician-approved "cycle day 1" rule exists. The factual cyclical-duration note applies to both.
+3. **Contraception presets** (FD-5) are offered only for the profile field `hormonalContraception` (onboarding "About you"), never in the regimen wizard. `מירנה` (dual use) can still be typed as free text in the wizard; the user chooses the category.
+4. **Ambiguous preset forms** (`אובסטין` — cream or pessary; `גנרה` — unidentified) prefill the name only.
+5. **"Typical check-in" for G2-1** = severity for the 3 tracked symptoms + night wakings + "Mark all as taken" (5 taps), with the visible "No bleeding" default.
+6. **VersionError E2E:** Dexie 4 transparently re-opens newer/rolled-back schemas (re-verified in a real browser), so the recovery screen is exercised by routing the app's `indexedDB.open` to a *genuine* browser `VersionError` request (test-only fault injection, labelled as such). Quota errors are injected the same way (`IDBObjectStore.put` throws a real `DOMException("QuotaExceededError")`).
