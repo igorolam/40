@@ -161,9 +161,9 @@ Bottom tabs (max 4): `Today | HRT | Doctor Report | Vault`. Onboarding is a flow
 
 ## 9. License issuer Worker
 - Request flow: read `rawBody` → `adapter.verifySignature(rawBody, headers, secret)` (constant-time `crypto.subtle.verify`, timestamp ≤ 5 min) → `parsePurchaseEvent` → D1 `INSERT ... event_id UNIQUE` (conflict → return original result, 200) → sign token (key from Worker secret) → `deliveryAdapter.deliver()`.
-- D1 table `purchases(event_id TEXT PRIMARY KEY, tier TEXT, kid TEXT, issued_at TEXT, delivered_at TEXT)`. **No buyer email stored** in D1; it is passed to the delivery adapter in memory only.
+- D1 table `purchases(event_id TEXT PRIMARY KEY, tier TEXT NOT NULL, created_at TEXT NOT NULL)`. `event_id` is the provider event id or its SHA-256. **`buyerEmail` is NEVER persisted** (not in D1, not in logs); it is passed to `LicenseDeliveryAdapter.deliver()` in memory only. Invoice/tax records stay with the Merchant of Record. (FD-6)
 - Logging: event id, tier, outcome codes. Never email, token, or raw payload.
-- Retention: `purchases` rows kept for idempotency and accounting for a period to be set with legal counsel (placeholder: 24 months), then deleted.
+- Retention: `purchases` rows kept for idempotency for a period to be set with legal counsel (placeholder: 24 months), then deleted. Open questions are listed in `DECISIONS.md` (FD-6) and must be resolved before Ring 2.
 - Mock adapters: excluded from production bundle (build check) and refused at runtime when `ENVIRONMENT === 'production'`.
 
 ## 10. Security headers & CSP (ADR-001)
@@ -204,4 +204,21 @@ Accepted risks: offline licenses are shareable and non-revocable; trial reset by
 - `he` (RTL) and `en` (LTR); `<html lang dir>` switched per locale.
 - `Intl.PluralRules` for Hebrew one/two/other; feminine Hebrew copy.
 - Mixed tokens (`Oestrogel 1.5 pumps`, `mcg/24h`) wrapped in `<bdi dir="ltr">`; user free text uses `dir="auto"`.
-- Fonts bundled locally (Hebrew + Latin subset); no CDN.
+- Fonts bundled locally (Hebrew + Latin subset); no CDN. **Heebo** (OFL): WOFF2 via `@fontsource/heebo` in the app; static TTF subset in `assets/fonts/heebo/` for the M3 PDF spike (FD-2).
+
+## 14. Calm design tokens (FD-1)
+| Token | Light | Warm Dark | Use |
+|---|---|---|---|
+| surface | `#FAF8F5` | `#171918` | page |
+| surface-raised | `#F1EEE8` | `#202321` | cards |
+| text | `#2B2E2C` | `#EBE7DF` | body |
+| text-muted | `#5C625F` | `#B8B2A7` | secondary |
+| accent (Calm Sage) | `#4F6D5D` | `#8FB09E` | text/links/focus |
+| accent-strong (button bg) | `#3E584A` | `#8FB09E` | filled button (text `#FFFFFF` / `#171918`) |
+| clay (Warm Clay text) | `#9E4A38` | `#D98C77` | gentle emphasis, never alarm |
+| border-input | `#7A736A` | `#8A857B` | non-text UI ≥ 3:1 |
+| border-decor | `#E2DDD3` | `#2E3230` | decorative only |
+Normal-text pairs must be ≥ 4.5:1; asserted by `contrast.test.ts` and axe-core.
+
+## 15. Hosting (FD-3)
+Cloudflare Pages. `apps/web-app/public/_headers` is the single source of truth for CSP, `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy`, and `Cache-Control: no-cache` on `/` , `/index.html`, `/sw.js`, `/manifest.webmanifest`. E2E serves `dist` through a server that applies that same file, so tests exercise the real header set.

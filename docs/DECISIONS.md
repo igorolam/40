@@ -81,3 +81,31 @@ These are findings, not decisions. Each requires founder action or verification 
    **Gap:** the palette defines no dark-mode accent. Candidate (agent-proposed, needs founder design approval): `#8FB09E` → 7.46 on `#171918`, 6.70 on `#202321`.
 3. **`style-src 'unsafe-inline'` (ADR-001)** weakens CSP. M0 spike should test whether Tailwind v4 build output + React runtime need it; remove if not required.
 4. **`.gitignore`** additionally ignores `*.enc` (real user backups) except `**/fixtures/**/*.enc`, plus Stryker/Playwright blob artifacts.
+
+---
+
+## Founder decisions — Phase 0 approval (2026-12-17)
+
+Recorded verbatim in intent; they refine, never silently rewrite, the ADRs above.
+
+| # | Decision | Status |
+|---|---|---|
+| FD-1 | **Dark-mode palette:** Calm Sage accent in dark mode = `#8FB09E` (7.46 on `#171918`, 6.70 on `#202321`). Dark-mode Warm Clay **text** token = `#D98C77` (6.70 on `#171918`, 6.02 on `#202321`; ≥ 4.5:1 required). Verified by unit-level contrast test AND axe-core (G0-13). | Accepted |
+| FD-2 | **Font:** Heebo (SIL OFL 1.1, Hebrew + Latin). `apps/web-app` bundles local WOFF2 via `@fontsource/heebo` (no scripts, no CDN). A static TTF subset (Hebrew + Latin, wght 400/700) is retained under `assets/fonts/heebo/` for the M3 PDF spike (`fontkit` needs TTF/OTF). | Accepted |
+| FD-3 | **Hosting target:** Cloudflare Pages. Real `apps/web-app/public/_headers` carries CSP + security headers; `index.html` and `sw.js` are `Cache-Control: no-cache`. | Accepted |
+| FD-4 | **Copy-audit:** explicit phrase allowlist for `"It's not all in your head"`; bare `all in your head` and `just in your head` stay blocked (see `VOICE_OF_CUSTOMER.md`). | Accepted |
+| FD-5 | **Preset classification (clinical safety):** `יאז`, `גנרה`, `נוברינג` leave HRT presets and move to optional `CONTRACEPTION_PRESETS` (with `מירנה`, dual-use note) which triggers the ADR-005 hormonal-contraception bleeding guard. `ויאוזה` → `NON_HORMONAL_PRESETS`. `וגיפם`, `אובסטין`, `אינטרא רוזה` → `LOCAL_VAGINAL_PRESETS` (distinct from systemic estrogen/progestogen). Every mapping stays `clinician_verification_pending`; presets prefill name/form only. | Accepted |
+| FD-6 | **Zero-PII D1:** Worker D1 stores ONLY `event_id` (or its SHA-256), `tier`, `created_at`. `buyerEmail` is never persisted; it is passed in memory to `LicenseDeliveryAdapter`. Invoice/tax records stay with the Merchant of Record. | Accepted |
+
+**Open retention questions → legal review before Ring 2:**
+1. Retention period of `purchases` rows (placeholder 24 months) vs. Israeli Privacy Protection Law Amendment 13 purpose-limitation.
+2. Whether a hashed `event_id` is "personal data" when the provider's event id can be mapped back to a buyer by the Merchant of Record.
+3. Transactional-email provider retention of `buyerEmail` (processor terms, deletion SLA).
+4. Whether Worker request logs at the Cloudflare edge (IP, timestamp) need disclosure in the Privacy Policy.
+
+## M0 engineering notes (spike outcomes are appended in "M0 evidence" below)
+- **G0-3:** the physical-direction rule inspects JSX `className`, template literals, and string args of `clsx`/`cn`/`twMerge`/`cva`; negative fixtures prove each form fails.
+- **CSP spike:** `'unsafe-inline'` removal from `style-src` and the `blob:` necessity in `connect-src` are tested in M0; outcome recorded below.
+- **CI:** `pnpm install --frozen-lockfile --ignore-scripts`; native binaries (esbuild, lightningcss, tailwind oxide, rollup) arrive via `optionalDependencies`, not install scripts; Playwright browsers are fetched by an explicit `playwright install` step, not by an install script.
+- **Bundle baseline:** measured with `size-limit` (gzip) and logged below.
+- **Clinical sources:** remain `verificationStatus: "unverified"` until M1/Ring 1 clinician sign-off.

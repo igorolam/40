@@ -26,7 +26,7 @@ Rules:
 
 Implementation notes for the test:
 - Match on word boundaries, case-insensitive (`old` must not match `hold`/`bold`).
-- `all in your head` is banned as a dismissal; the reassurance phrase "It's not all in your head" needs an explicit allowlist entry — founder to confirm.
+- **Decided (FD-4):** the reassurance phrase `It's not all in your head` is on an explicit phrase allowlist (matched whole-phrase, case-insensitive, straight or curly apostrophe). Bare `all in your head` and `just in your head` remain blocked everywhere else.
 - `ציסטות` rule requires context: flag every occurrence for manual review rather than auto-fail, unless the founder prefers a hard ban.
 - Hebrew matching must account for prefixes (`ו`, `ה`, `ש`, `ב`, `ל`, `מ`, `כ`).
 
@@ -37,7 +37,15 @@ Presets prefill **name and form only**. Category stays editable. Active ingredie
 
 **English:** `Oestrogel`, `Evorel`, `Utrogestan`.
 
-**Agent review flags (unverified, for clinician review before shipping presets):**
+**Decided classification (FD-5, all mappings `clinician_verification_pending`; presets prefill name/form only):**
+| List | Entries |
+|---|---|
+| `HRT_PRESETS` (systemic) | `אוורל קונטי`, `אוורל 50`, `אסטרוג'ל`, `אסטרופם`, `אנג'ליק`, `ליוויאל`, `פמוסטון קונטי`, `אוטרוגסטן`, `פרימולוט נור`, `Oestrogel`, `Evorel`, `Utrogestan` |
+| `LOCAL_VAGINAL_PRESETS` | `וגיפם`, `אובסטין`, `אינטרא רוזה` (distinct from systemic estrogen/progestogen) |
+| `NON_HORMONAL_PRESETS` | `ויאוזה` |
+| `CONTRACEPTION_PRESETS` (optional; selecting one triggers the ADR-005 hormonal-contraception bleeding guard) | `יאז`, `גנרה`, `נוברינג`, `מירנה` (dual-use: contraceptive or HRT progestogen — user states the purpose) |
+
+**Original agent review flags (kept for traceability):**
 - `נוברינג` (NuvaRing) and `יאז` (Yaz) are generally known as hormonal contraceptives, not menopausal HRT. Consider offering them under the `hormonalContraception` profile field instead, since the clinical engine treats contraception differently (ADR-005 / SDD §4).
 - `מירנה` (Mirena) can be a contraceptive or the progestogen component of HRT; category must remain user-selected.
 - `ויאוזה` may refer to a non-hormonal product; if so, the category must not default to estrogen/progestogen.
