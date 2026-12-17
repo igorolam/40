@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { addProduct, L, readStore, SYMPTOM, tab } from "./m2.helpers";
+import { addProduct, L, onboard, readStore, SYMPTOM, tab } from "./m2.helpers";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 async function axe(page: Page, where: string) {
@@ -122,4 +122,24 @@ test("@a11y G2-7 keyboard-only: onboarding, check-in and adding a product withou
   expect(await readStore(page, "doseEvents")).toHaveLength(1);
   // focus is never lost to <body> after a screen change
   expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+});
+
+test("@a11y G2-7 regression: Today keeps ONE <h1> across the async check-in load, so keyboard focus is never pulled back", async ({ page }) => {
+  // Root cause of the M2..M5 G2-7 flake: a loading-state <h1> was replaced by a new one after IndexedDB answered, and
+  // the new ScreenTitle's focus effect moved focus away from the control the keyboard user had just reached.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __h1Added: number };
+    w.__h1Added = 0;
+    new MutationObserver((recs) => {
+      for (const r of recs) for (const n of r.addedNodes) if (n instanceof HTMLElement) w.__h1Added += (n.matches("h1") ? 1 : 0) + n.querySelectorAll("h1").length;
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await onboard(page, { locale: "en", symptoms: ["fatigue"], onHrt: false });
+  const before = await page.evaluate(() => (window as unknown as { __h1Added: number }).__h1Added);
+  await page.reload(); // Today mounts directly: loading state -> loaded state
+  await expect(page.getByRole("radio", { name: "Moderate", exact: true })).toBeVisible();
+  await page.waitForTimeout(300);
+  const added = await page.evaluate(() => (window as unknown as { __h1Added: number }).__h1Added);
+  expect(before).toBeGreaterThan(0);
+  expect(added).toBe(1);
 });

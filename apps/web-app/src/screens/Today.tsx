@@ -110,7 +110,15 @@ export function Today({ profile }: { profile: UserProfile }) {
   const due = useMemo(() => (profile.isOnHrt ? dueItemsOn({ items: vault.items, events: vault.events }, date) : []), [profile.isOnHrt, vault.items, vault.events, date]);
 
   if (!draft) {
-    return <ScreenTitle>{t("today.title")}</ScreenTitle>;
+    // Same element path (section > div > h1) as the loaded screen, so React keeps the SAME <h1>: a remount would
+    // re-run ScreenTitle's focus effect after the async load and pull keyboard focus away mid-interaction.
+    return (
+      <section className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <ScreenTitle>{t("today.title")}</ScreenTitle>
+        </div>
+      </section>
+    );
   }
 
   const shown = [...profile.trackedSymptomIds, ...extraIds, ...Object.keys(draft.symptoms)].filter((id, i, a) => a.indexOf(id) === i);
