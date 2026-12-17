@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "activeMilestone": "M2",
+  "activeMilestone": "M3",
   "milestoneStatusRule": "A milestone is passed only when every gate has status 'passed', passed:true, and non-null evidence.commitSha + evidence.verifiedAt. Derived, never set manually.",
   "milestones": [
     {

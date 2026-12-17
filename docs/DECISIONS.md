@@ -27,9 +27,17 @@ Keep `packages/core` 100% pure TypeScript (zero browser/IndexedDB deps). Isolate
 Exported `.enc` backups use a versioned JSON/binary envelope `{ magic: "QLV1", version: 1, kdf: "PBKDF2-SHA256", iterations: 600000, saltB64, ivB64, ciphertextB64 }` with `AES-256-GCM` where the header metadata is bound as **AAD**. Restore is strictly atomic: decrypt -> check max size (`<= 10 MB`) -> validate with Zod `.strict()` -> commit to IndexedDB only after full validation passes. Explicitly state in ADR and UI that the optional 4-digit PIN is a casual visual privacy screen (shoulder-surfing lock), NOT cryptographic encryption. Exclude `pinHash` and `licenseToken` from all exports (JSON/CSV/`.enc`).
 
 ## ADR-004 — Client-Side A4 PDF Engine
-**Status:** Draft — pending M3 Spike
+**Status:** Proposed (M3 Step 1 spike complete, `docs/spikes/M3_PDF_ENGINE_SPIKE.md`) — awaiting founder approval. Original draft text kept below; the proposed decision follows it.
 
 Must run 100% client-side offline in `< 1.5s`, producing a measurable downloadable 1-page A4 PDF (`210mm x 297mm`) with clean Hebrew RTL + mixed LTR tokens (`<bdi dir="ltr">` / BiDi visual ordering) and bundled TTF/OTF subset fonts (verify `fontkit` TTF/OTF compatibility; do not assume WOFF2 support). M3 starts with a dedicated spike benchmarking `pdf-lib` + `fontkit` + `bidi-js` vs `@react-pdf/renderer` (with `@media print` kept as fallback only, since `window.print()` cannot be programmatically page-counted or timed without OS print dialog). Finalize ADR-004 after M3 visual + stress inspection.
+
+**Proposed decision (spike, 2026-12-17):**
+1. **Engine:** `pdf-lib` + `@pdf-lib/fontkit` + `bidi-js` (exact pins), loaded **only** by dynamic `import()` from the Doctor Report action; Heebo static TTF subset (400/700) fetched same-origin from hashed assets. `@react-pdf/renderer` is rejected: its Yoga WASM needs `'wasm-unsafe-eval'` and `connect-src data:` (violates ADR-001) and its textkit misplaces RTL punctuation and draws LRI/PDI as glyphs.
+2. **BiDi pipeline:** logical-order line breaking with the embedded font's metrics → per-line UAX#9 (`bidi-js`, base direction from locale) → mirror brackets in odd levels (`getMirroredCharactersMap(str, result.levels)`) → reverse segments → strip bidi controls → draw. fontkit's automatic RTL glyph reversal is disabled by pinning `layout(..., 'ltr')` on the object passed to `PDFDocument.registerFontkit()`. Every Latin brand/unit/dose/date/`n=` token is wrapped in LRI…PDI by the report model (PDF equivalent of `<bdi dir="ltr">`).
+3. **CSP:** unchanged. No `fetch(blob:|data:)`; download via `<a download href=blob:>` (M0 rule). Workbox precache adds `ttf` so generation works offline.
+4. **Budgets:** initial JS stays ≤ 180 kB gz, measured on the initial graph only (entry + static imports); lazy PDF chunk + fonts gets its own ceiling (proposed ≤ 560 kB gz; measured 552 kB). Generation < 1.5 s (measured cold 0.24–0.27 s; 4× CPU cold median 0.95 s, max 1.2 s) — PDF chunk prefetched at idle when the Report tab opens.
+5. **Known limitation:** the PDF text layer is in visual order and untagged (extraction/screen-reader order may differ); acceptable for a printed one-page clinician handout.
+6. `window.print()` / `@media print` remains a non-gated fallback only.
 
 ## ADR-005 — Non-Diagnostic Clinical Guardrail & Regulatory Gate
 **Status:** Accepted (clinical sources pending verification — see notes)
@@ -266,3 +274,16 @@ TDD order: `885cd94` (failing unit + Playwright specs, decisions) → `e2047f1` 
 3. Hebrew UI + clinical copy agent-drafted (feminine); native-speaker + clinician review pending.
 4. Preset forms are `clinician_verification_pending`; clinical sources still unverified by the agent.
 5. `cycle_days` cyclical items are stored and shown but not mapped by `clinicalEngine` (returns `null`) until a clinician-approved rule exists.
+
+---
+
+## M3 founder decisions (M2 review / M3 Step 1 approval, 2026-12-17)
+
+| # | Decision | Status |
+|---|---|---|
+| M3-D1 | **M2 local verification approved** (33/33 e2e, `clinicalEngine.ts` 100 % mutation score). M2 stays `ci_pending` until Firefox/WebKit CI runs. | Accepted |
+| M3-D2 | **Budget correction:** initial bundle is `146.25 kB / 180 kB` → **33.75 kB headroom** (an earlier "105 kB" figure was wrong). Lazy-loading the entire PDF engine + embedded TTF strictly on the Report route/action is **mandatory**. | Accepted |
+| M3-D3 | **Hebrew clinical copy refinements** — applied in M3 Step 2 (report model) with a deliberate snapshot update, NOT during the spike: `boot.disclaimer` = `זהו יומן תיעוד אישי בלבד — אינו מאבחן ואינו מחליף ייעוץ רפואי.`; `clinical.disclaimer` = `תיעוד אישי של הנתונים שרשמת. המסמך אינו מהווה אבחנה רפואית או המלצת מינון.`; `clinical.window.change.within` = `בתוך {days} ימים משינוי מינון או תכשיר בטיפול ההורמונלי המערכתי`; `clinical.window.change.beyond` = `יותר מ־{days} ימים מהשינוי האחרון במינון או בתכשיר הטיפול ההורמונלי המערכתי`; `clinical.safetyFooter` gains a trailing period. All other strings unchanged. | Accepted (pending Step 2) |
+| M3-D4 | **M3 Step 1 = throwaway spike only** (`spikes/m3-pdf-engine/`, outside the workspace); no production M3 code before founder approval of ADR-004. | Accepted |
+
+**Spike outcome (G3-1):** see `docs/spikes/M3_PDF_ENGINE_SPIKE.md`. G3-1 stays `pending` until the founder accepts ADR-004 (its check reads "ADR-004 finalized").

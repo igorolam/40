@@ -1,0 +1,192 @@
+[
+  {
+    "name": "csp-positive-controls",
+    "csp": [
+      {
+        "directive": "script-src",
+        "blocked": "eval",
+        "sample": ""
+      },
+      {
+        "directive": "connect-src",
+        "blocked": "blob",
+        "sample": ""
+      }
+    ],
+    "consoleCsp": [
+      "Connecting to 'blob:http://127.0.0.1:4181/b255bf20-d763-4cf0-9a96-f3869471df7a' violates the following Content Security Policy directive: \"connect-src 'self' data:\". The action has been blocked.",
+      "Fetch API cannot load blob:http://127.0.0.1:4181/b255bf20-d763-4cf0-9a96-f3869471df7a. Refused to connect because it violates the document's Content Security Policy."
+    ],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [],
+    "cspHeader": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "controls": {
+      "wasmCompile": "allowed",
+      "newFunction": "blocked: EvalError",
+      "fetchData": "allowed",
+      "fetchBlob": "blocked: TypeError"
+    }
+  },
+  {
+    "name": "A-he",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 273,
+    "overflow": false,
+    "warmMedianMs": 74,
+    "bytes": 13762,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "                                                                                      ‫סיכום לפגישה עם הרופא‪/‬ה‬\n                                                                                 ‫תקופה‪ 2026-09-19 :‬עד ‪ 90) 2026-12-17‬ימים‪(n=90 ,‬‬\n‫המסמך מסכם את מה שרשמת ביומן במהלך ‪ 90‬הימים האחרונים‪ :‬תסמינים מרכזיים‪ ,‬הטיפול ההורמונלי הנוכחי‪ ,‬שינויים במינון‪ ,‬אירועי‬\n ‫דימום ונטילת התכשירים‪ .‬הנתונים מוצגים כפי שנרשמו‪ ,‬ללא פרשנות‪ .‬אם משהו נראה לא מדויק‪ ,‬אפשר לתקן אותו ביומן ולהפיק את‬\n                                                                                     ‫המסמך מחדש )גרסה ‪.(n=12 ,2026-12-17‬‬\n"
+  },
+  {
+    "name": "A-en",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-A-en.pdf",
+      "report-A-en.pdf",
+      "report-A-en.pdf",
+      "report-A-en.pdf",
+      "report-A-en.pdf",
+      "report-A-en.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 266,
+    "overflow": false,
+    "warmMedianMs": 71,
+    "bytes": 14463,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "Summary for your clinician visit\nPeriod: 2026-09-19 to 2026-12-17 (90 days, n=90)\nThis page summarises what you logged over the last 90 days: main symptoms, current hormone therapy, dose changes,\nbleeding events and adherence. Data is shown as recorded, without interpretation. If anything looks wrong, correct it in the\nlog and generate the page again (version 2026-12-17, n=12).\n"
+  },
+  {
+    "name": "B-he",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-B-he.pdf",
+      "report-B-he.pdf",
+      "report-B-he.pdf",
+      "report-B-he.pdf",
+      "report-B-he.pdf",
+      "report-B-he.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 365,
+    "overflow": null,
+    "warmMedianMs": 56,
+    "bytes": 17250,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "                                                                                     ‫סיכום לפגישה עם הרופא‪/‬ה‬\n                                                                               ‫)‪ 90, n=90‬ימים( תקופה‪ 2026-09-19 :‬עד ‪2026-12-17‬‬\n‫המסמך מסכם את מה שרשמת ביומן במהלך ‪ 90‬הימים האחרונים‪ :‬תסמינים מרכזיים‪ ,‬הטיפול ההורמונלי הנוכחי‪ ,‬שינויים במינון‪ ,‬אירועי‬\n\n ‫דימום ונטילת התכשירים‪ .‬הנתונים מוצגים כפי שנרשמו‪ ,‬ללא פרשנות‪ .‬אם משהו נראה לא מדויק‪ ,‬אפשר לתקן אותו ביומן ולהפיק את‬\n"
+  },
+  {
+    "name": "B-en",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-B-en.pdf",
+      "report-B-en.pdf",
+      "report-B-en.pdf",
+      "report-B-en.pdf",
+      "report-B-en.pdf",
+      "report-B-en.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 296,
+    "overflow": null,
+    "warmMedianMs": 51,
+    "bytes": 17114,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "Summary for your clinician visit\nPeriod: 2026-09-19 to 2026-12-17 (90 days, n=90)\nThis page summarises what you logged over the last 90 days: main symptoms, current hormone therapy, dose changes,\n\nbleeding events and adherence. Data is shown as recorded, without interpretation. If anything looks wrong, correct it in the\n"
+  },
+  {
+    "name": "A-he-NEGATIVE-no-ltr-pin",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 279,
+    "overflow": false,
+    "warmMedianMs": 84,
+    "bytes": 13785,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "                                                                                      ‫ה‪/‬אפורה םע השיגפל םוכיס‬\n                                                                                 ‫תקופה‪ 2026-09-19 :‬עד ‪ 90) 2026-12-17‬ימים‪(n=90 ,‬‬\n‫יעוריא ‪,‬ןונימב םייוניש ‪,‬יחכונה ילנומרוהה לופיטה ‪,‬םייזכרמ םינימסת ‪:‬םינורחאה םימיה ‪ 09‬ךלהמב ןמויב תמשרש המ תא םכסמ ךמסמה‬\n ‫תא קיפהלו ןמויב ותוא ןקתל רשפא ‪,‬קיודמ אל הארנ והשמ םא ‪.‬תונשרפ אלל ‪,‬ומשרנש יפכ םיגצומ םינותנה ‪.‬םירישכתה תליטנו םומיד‬\n                                                                              ‫המסמך מחדש )גרסה ‪.(n=12 ,2026-12-17‬‬\n"
+  },
+  {
+    "name": "A-he-cpu4x",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 1230,
+    "overflow": false,
+    "warmMedianMs": 296,
+    "bytes": 13763,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "                                                                                      ‫סיכום לפגישה עם הרופא‪/‬ה‬\n                                                                                 ‫תקופה‪ 2026-09-19 :‬עד ‪ 90) 2026-12-17‬ימים‪(n=90 ,‬‬\n‫המסמך מסכם את מה שרשמת ביומן במהלך ‪ 90‬הימים האחרונים‪ :‬תסמינים מרכזיים‪ ,‬הטיפול ההורמונלי הנוכחי‪ ,‬שינויים במינון‪ ,‬אירועי‬\n ‫דימום ונטילת התכשירים‪ .‬הנתונים מוצגים כפי שנרשמו‪ ,‬ללא פרשנות‪ .‬אם משהו נראה לא מדויק‪ ,‬אפשר לתקן אותו ביומן ולהפיק את‬\n                                                                                     ‫המסמך מחדש )גרסה ‪.(n=12 ,2026-12-17‬‬\n"
+  },
+  {
+    "name": "B-he-cpu4x",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-B-he.pdf",
+      "report-B-he.pdf",
+      "report-B-he.pdf",
+      "report-B-he.pdf",
+      "report-B-he.pdf",
+      "report-B-he.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 1200,
+    "overflow": null,
+    "warmMedianMs": 221,
+    "bytes": 17250,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "                                                                                     ‫סיכום לפגישה עם הרופא‪/‬ה‬\n                                                                               ‫)‪ 90, n=90‬ימים( תקופה‪ 2026-09-19 :‬עד ‪2026-12-17‬‬\n‫המסמך מסכם את מה שרשמת ביומן במהלך ‪ 90‬הימים האחרונים‪ :‬תסמינים מרכזיים‪ ,‬הטיפול ההורמונלי הנוכחי‪ ,‬שינויים במינון‪ ,‬אירועי‬\n\n ‫דימום ונטילת התכשירים‪ .‬הנתונים מוצגים כפי שנרשמו‪ ,‬ללא פרשנות‪ .‬אם משהו נראה לא מדויק‪ ,‬אפשר לתקן אותו ביומן ולהפיק את‬\n"
+  }
+]

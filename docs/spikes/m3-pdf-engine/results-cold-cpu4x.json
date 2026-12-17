@@ -1,0 +1,374 @@
+[
+  {
+    "name": "csp-positive-controls",
+    "csp": [
+      {
+        "directive": "script-src",
+        "blocked": "wasm-eval",
+        "sample": ""
+      },
+      {
+        "directive": "script-src",
+        "blocked": "eval",
+        "sample": ""
+      },
+      {
+        "directive": "connect-src",
+        "blocked": "data",
+        "sample": ""
+      },
+      {
+        "directive": "connect-src",
+        "blocked": "blob",
+        "sample": ""
+      }
+    ],
+    "consoleCsp": [
+      "Connecting to 'data:application/octet-stream;base64,AAAA' violates the following Content Security Policy directive: \"connect-src 'self'\". The action has been blocked.",
+      "Fetch API cannot load data:application/octet-stream;base64,AAAA. Refused to connect because it violates the document's Content Security Policy.",
+      "Connecting to 'blob:http://127.0.0.1:4181/df878d60-1659-4e71-9869-bbf5d8c5b92a' violates the following Content Security Policy directive: \"connect-src 'self'\". The action has been blocked.",
+      "Fetch API cannot load blob:http://127.0.0.1:4181/df878d60-1659-4e71-9869-bbf5d8c5b92a. Refused to connect because it violates the document's Content Security Policy."
+    ],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [],
+    "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "controls": {
+      "wasmCompile": "blocked: CompileError",
+      "newFunction": "blocked: EvalError",
+      "fetchData": "blocked: TypeError",
+      "fetchBlob": "blocked: TypeError"
+    }
+  },
+  {
+    "name": "A-he",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 240,
+    "overflow": false,
+    "warmMedianMs": 71,
+    "bytes": 13762,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "                                                                                      ‫סיכום לפגישה עם הרופא‪/‬ה‬\n                                                                                 ‫תקופה‪ 2026-09-19 :‬עד ‪ 90) 2026-12-17‬ימים‪(n=90 ,‬‬\n‫המסמך מסכם את מה שרשמת ביומן במהלך ‪ 90‬הימים האחרונים‪ :‬תסמינים מרכזיים‪ ,‬הטיפול ההורמונלי הנוכחי‪ ,‬שינויים במינון‪ ,‬אירועי‬\n ‫דימום ונטילת התכשירים‪ .‬הנתונים מוצגים כפי שנרשמו‪ ,‬ללא פרשנות‪ .‬אם משהו נראה לא מדויק‪ ,‬אפשר לתקן אותו ביומן ולהפיק את‬\n                                                                                     ‫המסמך מחדש )גרסה ‪.(n=12 ,2026-12-17‬‬\n"
+  },
+  {
+    "name": "A-en",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-A-en.pdf",
+      "report-A-en.pdf",
+      "report-A-en.pdf",
+      "report-A-en.pdf",
+      "report-A-en.pdf",
+      "report-A-en.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 244,
+    "overflow": false,
+    "warmMedianMs": 71,
+    "bytes": 14464,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "Summary for your clinician visit\nPeriod: 2026-09-19 to 2026-12-17 (90 days, n=90)\nThis page summarises what you logged over the last 90 days: main symptoms, current hormone therapy, dose changes,\nbleeding events and adherence. Data is shown as recorded, without interpretation. If anything looks wrong, correct it in the\nlog and generate the page again (version 2026-12-17, n=12).\n"
+  },
+  {
+    "name": "B-he",
+    "csp": [
+      {
+        "directive": "connect-src",
+        "blocked": "data",
+        "sample": ""
+      },
+      {
+        "directive": "script-src",
+        "blocked": "wasm-eval",
+        "sample": ""
+      }
+    ],
+    "consoleCsp": [
+      "Connecting to 'data:application/octet-stream;base64,AGFzbQEAAAABugM3YAF/AGACf38AYAF/AX9gA39/fwBgAn98AGACf38Bf2ADf39/AX9gBH9/f30BfWADf398AGAAAGAEf39/fwBgAX8BfGACf38BfGAFf39/f38Bf2AAAX9gA39/fwF9YAZ/f31/fX8AYAV/f39/fwBgAn9/AX1gBX9/f319AX1gAX8BfWADf35/AX5gB39/f39/f38AYAZ/f39/f38AYAR/f39/AX9gBn9/f319fQF9",
+      "Fetch API cannot load data:application/octet-stream;base64,AGFzbQEAAAABugM3YAF/AGACf38AYAF/AX9gA39/fwBgAn98AGACf38Bf2ADf39/AX9gBH9/f30BfWADf398AGAAAGAEf39/fwBgAX8BfGACf38BfGAFf39/f38Bf2AAAX9gA39/fwF9YAZ/f31/fX8AYAV/f39/fwBgAn9/AX1gBX9/f319AX1gAX8BfWADf35/AX5gB39/f39/f38AYAZ/f39/f38AYAR/f39/AX9gBn9/f",
+      "failed to asynchronously prepare wasm: CompileError: WebAssembly.instantiate(): Compiling or instantiating WebAssembly module violates the following Content Security policy directive because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-",
+      "Aborted(CompileError: WebAssembly.instantiate(): Compiling or instantiating WebAssembly module violates the following Content Security policy directive because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self'\".)"
+    ],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [],
+    "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "error": "Error: RuntimeError: Aborted(CompileError: WebAssembly.instantiate(): Compiling or instantiating WebAssembly module violates the following Content Security policy directive because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self'\".). Build with -sASSERTIONS for more info."
+  },
+  {
+    "name": "B-en",
+    "csp": [
+      {
+        "directive": "connect-src",
+        "blocked": "data",
+        "sample": ""
+      },
+      {
+        "directive": "script-src",
+        "blocked": "wasm-eval",
+        "sample": ""
+      }
+    ],
+    "consoleCsp": [
+      "Connecting to 'data:application/octet-stream;base64,AGFzbQEAAAABugM3YAF/AGACf38AYAF/AX9gA39/fwBgAn98AGACf38Bf2ADf39/AX9gBH9/f30BfWADf398AGAAAGAEf39/fwBgAX8BfGACf38BfGAFf39/f38Bf2AAAX9gA39/fwF9YAZ/f31/fX8AYAV/f39/fwBgAn9/AX1gBX9/f319AX1gAX8BfWADf35/AX5gB39/f39/f38AYAZ/f39/f38AYAR/f39/AX9gBn9/f319fQF9",
+      "Fetch API cannot load data:application/octet-stream;base64,AGFzbQEAAAABugM3YAF/AGACf38AYAF/AX9gA39/fwBgAn98AGACf38Bf2ADf39/AX9gBH9/f30BfWADf398AGAAAGAEf39/fwBgAX8BfGACf38BfGAFf39/f38Bf2AAAX9gA39/fwF9YAZ/f31/fX8AYAV/f39/fwBgAn9/AX1gBX9/f319AX1gAX8BfWADf35/AX5gB39/f39/f38AYAZ/f39/f38AYAR/f39/AX9gBn9/f",
+      "failed to asynchronously prepare wasm: CompileError: WebAssembly.instantiate(): Compiling or instantiating WebAssembly module violates the following Content Security policy directive because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-",
+      "Aborted(CompileError: WebAssembly.instantiate(): Compiling or instantiating WebAssembly module violates the following Content Security policy directive because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self'\".)"
+    ],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [],
+    "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "error": "Error: RuntimeError: Aborted(CompileError: WebAssembly.instantiate(): Compiling or instantiating WebAssembly module violates the following Content Security policy directive because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self'\".). Build with -sASSERTIONS for more info."
+  },
+  {
+    "name": "A-he-NEGATIVE-no-ltr-pin",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 272,
+    "overflow": false,
+    "warmMedianMs": 69,
+    "bytes": 13786,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "                                                                                      ‫ה‪/‬אפורה םע השיגפל םוכיס‬\n                                                                                 ‫תקופה‪ 2026-09-19 :‬עד ‪ 90) 2026-12-17‬ימים‪(n=90 ,‬‬\n‫יעוריא ‪,‬ןונימב םייוניש ‪,‬יחכונה ילנומרוהה לופיטה ‪,‬םייזכרמ םינימסת ‪:‬םינורחאה םימיה ‪ 09‬ךלהמב ןמויב תמשרש המ תא םכסמ ךמסמה‬\n ‫תא קיפהלו ןמויב ותוא ןקתל רשפא ‪,‬קיודמ אל הארנ והשמ םא ‪.‬תונשרפ אלל ‪,‬ומשרנש יפכ םיגצומ םינותנה ‪.‬םירישכתה תליטנו םומיד‬\n                                                                              ‫המסמך מחדש )גרסה ‪.(n=12 ,2026-12-17‬‬\n"
+  },
+  {
+    "name": "A-he-cpu4x",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 953,
+    "overflow": false,
+    "warmMedianMs": 295,
+    "bytes": 13762,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "                                                                                      ‫סיכום לפגישה עם הרופא‪/‬ה‬\n                                                                                 ‫תקופה‪ 2026-09-19 :‬עד ‪ 90) 2026-12-17‬ימים‪(n=90 ,‬‬\n‫המסמך מסכם את מה שרשמת ביומן במהלך ‪ 90‬הימים האחרונים‪ :‬תסמינים מרכזיים‪ ,‬הטיפול ההורמונלי הנוכחי‪ ,‬שינויים במינון‪ ,‬אירועי‬\n ‫דימום ונטילת התכשירים‪ .‬הנתונים מוצגים כפי שנרשמו‪ ,‬ללא פרשנות‪ .‬אם משהו נראה לא מדויק‪ ,‬אפשר לתקן אותו ביומן ולהפיק את‬\n                                                                                     ‫המסמך מחדש )גרסה ‪.(n=12 ,2026-12-17‬‬\n"
+  },
+  {
+    "name": "B-he-cpu4x",
+    "csp": [
+      {
+        "directive": "connect-src",
+        "blocked": "data",
+        "sample": ""
+      },
+      {
+        "directive": "script-src",
+        "blocked": "wasm-eval",
+        "sample": ""
+      }
+    ],
+    "consoleCsp": [
+      "Connecting to 'data:application/octet-stream;base64,AGFzbQEAAAABugM3YAF/AGACf38AYAF/AX9gA39/fwBgAn98AGACf38Bf2ADf39/AX9gBH9/f30BfWADf398AGAAAGAEf39/fwBgAX8BfGACf38BfGAFf39/f38Bf2AAAX9gA39/fwF9YAZ/f31/fX8AYAV/f39/fwBgAn9/AX1gBX9/f319AX1gAX8BfWADf35/AX5gB39/f39/f38AYAZ/f39/f38AYAR/f39/AX9gBn9/f319fQF9",
+      "Fetch API cannot load data:application/octet-stream;base64,AGFzbQEAAAABugM3YAF/AGACf38AYAF/AX9gA39/fwBgAn98AGACf38Bf2ADf39/AX9gBH9/f30BfWADf398AGAAAGAEf39/fwBgAX8BfGACf38BfGAFf39/f38Bf2AAAX9gA39/fwF9YAZ/f31/fX8AYAV/f39/fwBgAn9/AX1gBX9/f319AX1gAX8BfWADf35/AX5gB39/f39/f38AYAZ/f39/f38AYAR/f39/AX9gBn9/f",
+      "failed to asynchronously prepare wasm: CompileError: WebAssembly.instantiate(): Compiling or instantiating WebAssembly module violates the following Content Security policy directive because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-",
+      "Aborted(CompileError: WebAssembly.instantiate(): Compiling or instantiating WebAssembly module violates the following Content Security policy directive because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self'\".)"
+    ],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [],
+    "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "error": "Error: RuntimeError: Aborted(CompileError: WebAssembly.instantiate(): Compiling or instantiating WebAssembly module violates the following Content Security policy directive because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self'\".). Build with -sASSERTIONS for more info."
+  },
+  {
+    "name": "A-he-cpu4x-cold-0",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 735,
+    "overflow": false,
+    "warmMedianMs": 306,
+    "bytes": 13762,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "                                                                                      ‫סיכום לפגישה עם הרופא‪/‬ה‬\n                                                                                 ‫תקופה‪ 2026-09-19 :‬עד ‪ 90) 2026-12-17‬ימים‪(n=90 ,‬‬\n‫המסמך מסכם את מה שרשמת ביומן במהלך ‪ 90‬הימים האחרונים‪ :‬תסמינים מרכזיים‪ ,‬הטיפול ההורמונלי הנוכחי‪ ,‬שינויים במינון‪ ,‬אירועי‬\n ‫דימום ונטילת התכשירים‪ .‬הנתונים מוצגים כפי שנרשמו‪ ,‬ללא פרשנות‪ .‬אם משהו נראה לא מדויק‪ ,‬אפשר לתקן אותו ביומן ולהפיק את‬\n                                                                                     ‫המסמך מחדש )גרסה ‪.(n=12 ,2026-12-17‬‬\n"
+  },
+  {
+    "name": "A-he-cpu4x-cold-1",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 889,
+    "overflow": false,
+    "warmMedianMs": 282,
+    "bytes": 13762,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "                                                                                      ‫סיכום לפגישה עם הרופא‪/‬ה‬\n                                                                                 ‫תקופה‪ 2026-09-19 :‬עד ‪ 90) 2026-12-17‬ימים‪(n=90 ,‬‬\n‫המסמך מסכם את מה שרשמת ביומן במהלך ‪ 90‬הימים האחרונים‪ :‬תסמינים מרכזיים‪ ,‬הטיפול ההורמונלי הנוכחי‪ ,‬שינויים במינון‪ ,‬אירועי‬\n ‫דימום ונטילת התכשירים‪ .‬הנתונים מוצגים כפי שנרשמו‪ ,‬ללא פרשנות‪ .‬אם משהו נראה לא מדויק‪ ,‬אפשר לתקן אותו ביומן ולהפיק את‬\n                                                                                     ‫המסמך מחדש )גרסה ‪.(n=12 ,2026-12-17‬‬\n"
+  },
+  {
+    "name": "A-he-cpu4x-cold-2",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 790,
+    "overflow": false,
+    "warmMedianMs": 253,
+    "bytes": 13762,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "                                                                                      ‫סיכום לפגישה עם הרופא‪/‬ה‬\n                                                                                 ‫תקופה‪ 2026-09-19 :‬עד ‪ 90) 2026-12-17‬ימים‪(n=90 ,‬‬\n‫המסמך מסכם את מה שרשמת ביומן במהלך ‪ 90‬הימים האחרונים‪ :‬תסמינים מרכזיים‪ ,‬הטיפול ההורמונלי הנוכחי‪ ,‬שינויים במינון‪ ,‬אירועי‬\n ‫דימום ונטילת התכשירים‪ .‬הנתונים מוצגים כפי שנרשמו‪ ,‬ללא פרשנות‪ .‬אם משהו נראה לא מדויק‪ ,‬אפשר לתקן אותו ביומן ולהפיק את‬\n                                                                                     ‫המסמך מחדש )גרסה ‪.(n=12 ,2026-12-17‬‬\n"
+  },
+  {
+    "name": "A-he-cpu4x-cold-3",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 892,
+    "overflow": false,
+    "warmMedianMs": 296,
+    "bytes": 13762,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "                                                                                      ‫סיכום לפגישה עם הרופא‪/‬ה‬\n                                                                                 ‫תקופה‪ 2026-09-19 :‬עד ‪ 90) 2026-12-17‬ימים‪(n=90 ,‬‬\n‫המסמך מסכם את מה שרשמת ביומן במהלך ‪ 90‬הימים האחרונים‪ :‬תסמינים מרכזיים‪ ,‬הטיפול ההורמונלי הנוכחי‪ ,‬שינויים במינון‪ ,‬אירועי‬\n ‫דימום ונטילת התכשירים‪ .‬הנתונים מוצגים כפי שנרשמו‪ ,‬ללא פרשנות‪ .‬אם משהו נראה לא מדויק‪ ,‬אפשר לתקן אותו ביומן ולהפיק את‬\n                                                                                     ‫המסמך מחדש )גרסה ‪.(n=12 ,2026-12-17‬‬\n"
+  },
+  {
+    "name": "A-he-cpu4x-cold-4",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 967,
+    "overflow": false,
+    "warmMedianMs": 247,
+    "bytes": 13762,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "                                                                                      ‫סיכום לפגישה עם הרופא‪/‬ה‬\n                                                                                 ‫תקופה‪ 2026-09-19 :‬עד ‪ 90) 2026-12-17‬ימים‪(n=90 ,‬‬\n‫המסמך מסכם את מה שרשמת ביומן במהלך ‪ 90‬הימים האחרונים‪ :‬תסמינים מרכזיים‪ ,‬הטיפול ההורמונלי הנוכחי‪ ,‬שינויים במינון‪ ,‬אירועי‬\n ‫דימום ונטילת התכשירים‪ .‬הנתונים מוצגים כפי שנרשמו‪ ,‬ללא פרשנות‪ .‬אם משהו נראה לא מדויק‪ ,‬אפשר לתקן אותו ביומן ולהפיק את‬\n                                                                                     ‫המסמך מחדש )גרסה ‪.(n=12 ,2026-12-17‬‬\n"
+  },
+  {
+    "name": "A-he-cpu4x-cold-5",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 1195,
+    "overflow": false,
+    "warmMedianMs": 256,
+    "bytes": 13762,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "                                                                                      ‫סיכום לפגישה עם הרופא‪/‬ה‬\n                                                                                 ‫תקופה‪ 2026-09-19 :‬עד ‪ 90) 2026-12-17‬ימים‪(n=90 ,‬‬\n‫המסמך מסכם את מה שרשמת ביומן במהלך ‪ 90‬הימים האחרונים‪ :‬תסמינים מרכזיים‪ ,‬הטיפול ההורמונלי הנוכחי‪ ,‬שינויים במינון‪ ,‬אירועי‬\n ‫דימום ונטילת התכשירים‪ .‬הנתונים מוצגים כפי שנרשמו‪ ,‬ללא פרשנות‪ .‬אם משהו נראה לא מדויק‪ ,‬אפשר לתקן אותו ביומן ולהפיק את‬\n                                                                                     ‫המסמך מחדש )גרסה ‪.(n=12 ,2026-12-17‬‬\n"
+  },
+  {
+    "name": "A-he-cpu4x-cold-6",
+    "csp": [],
+    "consoleCsp": [],
+    "foreign": [],
+    "pageErrors": [],
+    "downloads": [
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf",
+      "report-A-he.pdf"
+    ],
+    "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+    "coldMs": 961,
+    "overflow": false,
+    "warmMedianMs": 366,
+    "bytes": 13762,
+    "pages": 1,
+    "size": "595.28 x 841.89 pts (A4)",
+    "textHead": "                                                                                      ‫סיכום לפגישה עם הרופא‪/‬ה‬\n                                                                                 ‫תקופה‪ 2026-09-19 :‬עד ‪ 90) 2026-12-17‬ימים‪(n=90 ,‬‬\n‫המסמך מסכם את מה שרשמת ביומן במהלך ‪ 90‬הימים האחרונים‪ :‬תסמינים מרכזיים‪ ,‬הטיפול ההורמונלי הנוכחי‪ ,‬שינויים במינון‪ ,‬אירועי‬\n ‫דימום ונטילת התכשירים‪ .‬הנתונים מוצגים כפי שנרשמו‪ ,‬ללא פרשנות‪ .‬אם משהו נראה לא מדויק‪ ,‬אפשר לתקן אותו ביומן ולהפיק את‬\n                                                                                     ‫המסמך מחדש )גרסה ‪.(n=12 ,2026-12-17‬‬\n"
+  }
+]
