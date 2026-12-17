@@ -4,7 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { brandConfig } from "@app/core";
-import { assertBrandAllowed } from "./brandGuard.ts";
+import { DEV_PUBLIC_KEYS } from "@app/core";
+import { allowDevLicenseKeys, assertBrandAllowed, scanDistForDevLicenseKeys } from "./brandGuard.ts";
 
 const real = { ...brandConfig, isPlaceholder: false, appOrigin: "https://app.test", landingOrigin: "https://www.test", supportEmail: "s@www.test" };
 
@@ -43,5 +44,32 @@ describe("G0-10 real `vite build` (integration)", () => {
     const { r, out } = run({ ALLOW_PLACEHOLDER_BRAND: "true" });
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(fs.existsSync(path.join(out, "index.html"))).toBe(true);
+    // M4-D4: staging/preview builds carry the dev-k1 verification key (pre-signed dev tokens activate there)
+    expect(scanDistForDevLicenseKeys(out).length).toBeGreaterThan(0);
+  });
+  it("staging build with ALLOW_DEV_LICENSE_KEYS=false contains NO dev-k1 key (define + tree-shaking really drop it)", () => {
+    const { r, out } = run({ ALLOW_PLACEHOLDER_BRAND: "true", ALLOW_DEV_LICENSE_KEYS: "false" });
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(scanDistForDevLicenseKeys(out)).toEqual([]);
+  });
+});
+
+describe("M4-D4 dev-k1 license key never reaches production", () => {
+  it("allowDevLicenseKeys: production without ALLOW_PLACEHOLDER_BRAND is always false, even with an override", () => {
+    expect(allowDevLicenseKeys({ isProduction: true, allowPlaceholder: false, override: undefined })).toBe(false);
+    expect(allowDevLicenseKeys({ isProduction: true, allowPlaceholder: false, override: "true" })).toBe(false);
+  });
+  it("allowDevLicenseKeys: staging/preview and dev default to true; 'false' override turns it off", () => {
+    expect(allowDevLicenseKeys({ isProduction: true, allowPlaceholder: true, override: undefined })).toBe(true);
+    expect(allowDevLicenseKeys({ isProduction: false, allowPlaceholder: false, override: undefined })).toBe(true);
+    expect(allowDevLicenseKeys({ isProduction: true, allowPlaceholder: true, override: "false" })).toBe(false);
+  });
+  it("scanDistForDevLicenseKeys finds the dev-k1 public key in any text asset", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "devkey-"));
+    fs.mkdirSync(path.join(dir, "assets"));
+    fs.writeFileSync(path.join(dir, "assets", "a.js"), "const x = 1;");
+    expect(scanDistForDevLicenseKeys(dir)).toEqual([]);
+    fs.writeFileSync(path.join(dir, "assets", "b.js"), `const k = ${JSON.stringify(DEV_PUBLIC_KEYS["dev-k1"])};`);
+    expect(scanDistForDevLicenseKeys(dir)).toEqual([path.join(dir, "assets", "b.js")]);
   });
 });

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "activeMilestone": "M3",
+  "activeMilestone": "M4",
   "milestoneStatusRule": "A milestone is passed only when every gate has status 'passed', passed:true, and non-null evidence.commitSha + evidence.verifiedAt. Derived, never set manually.",
   "milestones": [
     {
@@ -842,7 +842,7 @@
             "commitSha": "f980bd3",
             "ciRunUrl": null,
             "verifiedAt": "2026-12-17T19:45:41Z",
-            "notes": "Agent visual inspection of docs/spikes/m3-production-preview/production-{he,en}-{90d,stress}.png: RTL order, LTR isolates (dates, 1/8, 50 mcg/24h, 0-3, 15-26), mirrored brackets; leading '+' position verified by pdftotext -bbox coordinates. Founder visual sign-off requested; real iOS/Android viewers: manual_pending_m6"
+            "notes": "Agent visual inspection of docs/spikes/m3-production-preview/production-{he,en}-{90d,stress}.png: RTL order, LTR isolates (dates, 1/8, 50 mcg/24h, 0-3, 15-26), mirrored brackets; leading '+' position verified by pdftotext -bbox coordinates. Founder visual sign-off requested; real iOS/Android viewers: manual_pending_m6 | M4-D1: founder visual glance at docs/spikes/m3-production-preview/*.png pending (non-blocking)."
           }
         },
         {
