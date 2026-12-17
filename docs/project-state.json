@@ -615,114 +615,201 @@
     {
       "id": "M2",
       "title": "Onboarding, 5-second check-in, HRT manager UI",
-      "status": "pending",
+      "status": "ci_pending",
       "gates": [
         {
           "id": "G2-1",
           "check": "390x844: daily check-in completed in <= 5 taps",
           "command": "pnpm e2e --grep @checkin",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "e2047f1",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T16:24:28Z",
+            "notes": "pnpm e2e --grep @checkin: 3 passed. he+en at 390x844: 3 severities + night wakings + 'Mark all as taken' = 5 counted locator clicks (setup excluded); record read back from real IndexedDB checkIns store; add-on symptom/bleeding/note (dir=auto, script text stored as plain text) verified. Real-device tap count: manual_pending_m6",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G2-2",
           "check": "'Not on HRT yet' gentle mode: no adherence controls on Today; HRT tab stays present with gentle options (M2-D1)",
           "command": "pnpm e2e --grep @gentle-mode",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "e2047f1",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T16:24:28Z",
+            "notes": "pnpm e2e --grep @gentle-mode: 2 passed (he, en). isOnHrt=false: no adherence radios / 'Mark all' on Today; HRT tab present with gentle body + 'start tracking' + 'log a supplement'; starting tracking persists isOnHrt=true in IndexedDB (M2-D1)",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G2-3",
           "check": "Dose-change wizard appends DoseChangeEvent; history intact",
           "command": "pnpm e2e --grep @dose-wizard",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "e2047f1",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T16:24:28Z",
+            "notes": "pnpm e2e --grep @dose-wizard: 3 passed. Presets prefill name/form only (category stays editable, FD-5 groups hrt/local_vaginal/non_hormonal; contraception only in profile); Oestrogel 3/2 pumps exact -> change to 2 appends dose_changed, undo appends void event, history intact; Androfeme 1/8 tube; Evorel 50 mcg/24h twice weekly Thu/Sun with 6-site rotation suggestion on Today; Utrogestan cycle_days + Primolut calendar_days; correction event carries correctsEventId; brand/unit strings in <bdi dir=ltr>",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G2-4",
           "check": "Full flow persists after reload with context.setOffline(true)",
           "command": "pnpm e2e --grep @offline",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "e2047f1",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T16:24:28Z",
+            "notes": "pnpm e2e --grep @offline: 1 passed. Onboarding + regimen + check-in with context.setOffline(true); reload served by SW; all records re-read from IndexedDB",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G2-5",
           "check": "Pending writes flushed on visibilitychange/pagehide; QuotaExceededError handled calmly",
           "command": "pnpm e2e --grep @autosave",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "e2047f1",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T16:24:28Z",
+            "notes": "pnpm e2e --grep @autosave: 3 passed. Timers frozen (clock.install + pauseAt) inside the 200 ms debounce: visibilitychange:hidden and pagehide each flush the pending write; injected DOMException('QuotaExceededError') from IDBObjectStore.put -> calm role=status message, previously committed record untouched, write succeeds after injection removed. Unit: apps/web-app/src/lib/autosave.test.ts",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G2-6",
           "check": "Multi-tab versionchange handled; VersionError recovery UI shown",
           "command": "pnpm e2e --grep @versionchange",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "e2047f1",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T16:24:28Z",
+            "notes": "pnpm e2e --grep @versionchange: 2 passed. Second tab opens DB at a newer version -> our connection closes, calm reload prompt; genuine IDB VersionError (probe DB lhv-versionerror-probe, test-only fault injection of indexedDB.open) -> recovery screen, no data deleted. Export from recovery screen deferred to M4",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G2-7",
           "check": "axe-core 0 serious/critical violations + keyboard navigation, light + dark",
           "command": "pnpm e2e --grep @a11y",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "e2047f1",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T16:24:28Z",
+            "notes": "pnpm e2e --grep @a11y: 9 passed (M2: 4 combos light/dark x he/en over welcome, symptoms, HRT question, about, Today, HRT, wizard, Report, Vault + keyboard-only flow; M0 boot axe 4 combos). 0 serious/critical axe violations, all targets >= 48px, no horizontal overflow, nav aria-current. Screen reader on real devices: manual_pending_m6",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G2-8",
           "check": "Copy-audit test over he.json/en.json passes",
           "command": "pnpm test:copy-audit",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "e2047f1",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T16:24:28Z",
+            "notes": "pnpm test:copy-audit: 2 files, 62 tests passed (copyAudit.test.ts + symptoms.test.ts): banned-word audit over he.json/en.json incl. symptom catalog + preset names, he/en key parity. Hebrew copy native review still pending",
+            "engines": {
+              "verified": [
+                "node v22.23.5 (local, linux x64)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G2-9",
           "check": "Midnight rollover refreshes 'Today'",
           "command": "pnpm e2e --grep @midnight",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "e2047f1",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T16:24:28Z",
+            "notes": "pnpm e2e --grep @midnight: 2 passed (Asia/Jerusalem +02:00, Pacific/Auckland +13:00). clock 23:55 -> fastForward past 00:00: Today header and data-civil-date move to next local civil date; next write keyed under the new YYYY-MM-DD. Unit: src/lib/midnight.test.ts; pnpm test:tz-matrix 4 TZ x 441 passed",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         }
       ]

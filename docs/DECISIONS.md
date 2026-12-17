@@ -226,3 +226,43 @@ TDD order is visible in history: `06f22bb` (decisions + threshold) → `2afd14c`
 4. **Ambiguous preset forms** (`אובסטין` — cream or pessary; `גנרה` — unidentified) prefill the name only.
 5. **"Typical check-in" for G2-1** = severity for the 3 tracked symptoms + night wakings + "Mark all as taken" (5 taps), with the visible "No bleeding" default.
 6. **VersionError E2E:** Dexie 4 transparently re-opens newer/rolled-back schemas (re-verified in a real browser), so the recovery screen is exercised by routing the app's `indexedDB.open` to a *genuine* browser `VersionError` request (test-only fault injection, labelled as such). Quota errors are injected the same way (`IDBObjectStore.put` throws a real `DOMException("QuotaExceededError")`).
+
+---
+
+## M2 evidence (implementation `e2047f1`, verified 2026-12-17T16:24:28Z)
+
+TDD order: `885cd94` (failing unit + Playwright specs, decisions) → `e2047f1` (implementation). All commands run locally (Node v22.23.5, Playwright 1.63.0 Chromium headless, 390×844, served by `scripts/serve-dist.mjs` with production `_headers`). GitHub Actions still cannot run (billing) → M2 status derives to `ci_pending` (Firefox/WebKit pending CI); `ciRunUrl` stays `null`.
+
+| Gate / check | Result |
+|---|---|
+| G2-1 `@checkin` | 3 passed — 5 counted taps (he + en), record read back from real IndexedDB |
+| G2-2 `@gentle-mode` | 2 passed |
+| G2-3 `@dose-wizard` | 3 passed — 3/2 pumps, 1/8 tube, twice-weekly patch + site rotation, both cyclical modes, change/undo/correct events |
+| G2-4 `@offline` | 1 passed |
+| G2-5 `@autosave` | 3 passed — visibilitychange / pagehide flush inside 200 ms debounce; calm quota |
+| G2-6 `@versionchange` | 2 passed |
+| G2-7 `@a11y` | 9 passed — 4 combos light/dark × he/en over every M2 screen + keyboard-only flow + M0 boot |
+| G2-8 `pnpm test:copy-audit` | 62 passed |
+| G2-9 `@midnight` | 2 passed (Asia/Jerusalem, Pacific/Auckland) |
+| Full e2e (M0 + M2) | **33 / 33 passed** |
+| Unit | core 441, storage 25, web-app 35 — all passed; TZ matrix 4 × 441 |
+| Coverage (core) | statements 99.62 %, branches 99.02 % |
+| Stryker (core) | 99.24 % total, `clinicalEngine.ts` 100 % (break 85) |
+| Bench G1-18 | 500-day summary median 3.132 ms (< 50 ms) |
+| Static | typecheck, lint, lint-rule self-test (27), brand guard (5), state schema (16), `build:staging`: exit 0 |
+| Bundle | **146.25 kB** gz (limit 180 kB; M1 69.15 kB → +77 kB = Dexie, React screens, ~200 i18n keys ×2 locales) |
+
+**Engineering notes / deviations (agent decisions, flagged for review)**
+- **Zod jitless.** Zod 4 probes `new Function` for its JIT; under `script-src 'self'` that produced a CSP `eval` violation caught by the M0 `@csp` gate. `z.config({ jitless: true })` in `schema.ts` (unit-tested). CSP itself unchanged.
+- **Hidden-input pattern.** Chip radios/checkboxes use a transparent full-size native input over the label (`hiddenInput` in `ui/styles.ts`) instead of `sr-only`, so pointer, keyboard and AT all hit the real input. No custom ARIA widgets.
+- `apps/web-app` now depends on `@app/storage` (workspace).
+- Autosave `flush()` captures the pending value synchronously (a unit test exposed that a lazily read value could be skipped); a failed write stays pending for retry unless superseded by a newer value.
+- Test corrections in the green phase (expectations, never assertions weakened): one schedule expectation (an item stopping on 12-10 is still due on 12-02); Playwright exact-name matching (`Taken` ⊂ `Not taken`, `לא` ⊂ `לא בטוחה`); one dose spec call (`increments` are applied before `decrements`); one gentle-mode DB read moved into `expect.poll`.
+- Locale switch on the header persists to the profile once onboarding is complete.
+
+**Not verified / open (honest list)**
+1. Firefox/WebKit: pending CI. Real iOS/Android devices (tap count, VoiceOver/TalkBack, install, `pagehide` on iOS) → `manual_pending_m6`.
+2. Recovery screen offers reload only; `.enc` export from it arrives with M4.
+3. Hebrew UI + clinical copy agent-drafted (feminine); native-speaker + clinician review pending.
+4. Preset forms are `clinician_verification_pending`; clinical sources still unverified by the agent.
+5. `cycle_days` cyclical items are stored and shown but not mapped by `clinicalEngine` (returns `null`) until a clinician-approved rule exists.
