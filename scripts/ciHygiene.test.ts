@@ -17,7 +17,10 @@ describe("G0-11 CI hygiene", () => {
     it(`${name}: installs with --frozen-lockfile --ignore-scripts and never plain install`, () => {
       const installs = text.split("\n").filter((l) => /pnpm install/.test(l));
       expect(installs.length).toBeGreaterThan(0);
-      for (const l of installs) expect(l).toMatch(/--frozen-lockfile/), expect(l).toMatch(/--ignore-scripts/);
+      for (const l of installs) {
+        expect(l).toMatch(/--frozen-lockfile/);
+        expect(l).toMatch(/--ignore-scripts/);
+      }
     });
     it(`${name}: least-privilege permissions and gitleaks step`, () => {
       expect(text).toMatch(/permissions:\s*\n\s+contents: read/);
