@@ -817,78 +817,111 @@
     {
       "id": "M3",
       "title": "Client-side 1-page A4 clinical PDF (HE + EN)",
-      "status": "pending",
+      "status": "ci_pending",
       "gates": [
         {
           "id": "G3-1",
           "check": "Engine spike report recorded; ADR-004 finalized",
           "command": "docs/DECISIONS.md review",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "f980bd3",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T19:45:41Z",
+            "notes": "ADR-004 Accepted (M3-D5): pdf-lib 1.17.1 + @pdf-lib/fontkit 1.1.1 (registerFontkit pinned 'ltr') + bidi-js 1.1.0; spike report docs/spikes/M3_PDF_ENGINE_SPIKE.md kept, spike code removed (acc3abc)"
           }
         },
         {
           "id": "G3-2",
           "check": "Visual inspection: Hebrew BiDi + mixed HE/EN tokens correct (manual, screenshots attached)",
           "command": "manual",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "f980bd3",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T19:45:41Z",
+            "notes": "Agent visual inspection of docs/spikes/m3-production-preview/production-{he,en}-{90d,stress}.png: RTL order, LTR isolates (dates, 1/8, 50 mcg/24h, 0-3, 15-26), mirrored brackets; leading '+' position verified by pdftotext -bbox coordinates. Founder visual sign-off requested; real iOS/Android viewers: manual_pending_m6"
           }
         },
         {
           "id": "G3-3",
           "check": "90 days + 3 HRT products -> exactly 1 A4 page (210x297mm) in < 1.5 s offline",
           "command": "pnpm e2e --grep @pdf",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "f980bd3",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T19:45:41Z",
+            "notes": "pnpm e2e --grep @pdf: 2 passed (he, en). Offline after SW reload, real click -> download 251 ms (he) / 278 ms (en), pdf-lib: 1 page, 595.28x841.89 pt; 0 CSP violations (production _headers), 0 cross-origin requests; pdf chunk + TTF requested only after the Report tab opened",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G3-4",
           "check": "Max-length stress dataset still renders exactly 1 page",
           "command": "pnpm e2e --grep @pdf-stress",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "f980bd3",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T19:45:41Z",
+            "notes": "pnpm e2e --grep @pdf-stress: 2 passed (he, en). 8 products x 80 graphemes, 32 dose events ('+ 18 earlier events in range'), daily bleeding, 2 x 1000-grapheme notes + 3 x 280-grapheme questions via auto-saving fields -> 1 page (fit scale 0.8). Unit: src/pdf/renderReportPdf.test.ts",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G3-5",
           "check": "Non-diagnostic disclaimer + safety footer + factual bleeding table present",
           "command": "pnpm e2e --grep @pdf-content",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "f980bd3",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T19:45:41Z",
+            "notes": "pnpm e2e --grep @pdf-content: 2 passed. Disclaimer, safety footer, factual bleeding table in PDF text layer (he + en; he compared without bidi controls/brackets, visual-order text layer per ADR-004) and in the semantic HTML preview (4 column headers, header + 8 rows)",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G3-6",
           "check": "Black-and-white print contrast acceptable (manual on-screen grayscale check; physical print in M6)",
           "command": "manual",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "f980bd3",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T19:45:41Z",
+            "notes": "Grayscale-only palette; pdftoppm -gray render byte-identical to colour render for all 4 previews (asserted in e2e/m3.helpers.ts maybeRenderPreview). Physical B&W print: manual_pending_m6"
           }
         }
       ]
