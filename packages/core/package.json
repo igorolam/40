@@ -1,0 +1,12 @@
+{
+  "name": "@app/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./i18n/he.json": "./src/i18n/he.json",
+    "./i18n/en.json": "./src/i18n/en.json"
+  },
+  "scripts": { "test": "vitest run" }
+}

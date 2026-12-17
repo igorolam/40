@@ -1,0 +1,4 @@
+title = "repo gitleaks config"
+[extend]
+useDefault = true
+# No allowlisted paths: fixtures must never contain real secrets. Test .enc fixtures are synthetic.

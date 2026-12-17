@@ -1,0 +1,28 @@
+/* Calm design tokens (SDD §14, FD-1). Every normal-text pair must be >= 4.5:1 (tokens.contrast.test.ts + axe). */
+:root {
+  color-scheme: light dark;
+  --surface: #FAF8F5;
+  --surface-raised: #F1EEE8;
+  --text: #2B2E2C;
+  --text-muted: #5C625F;
+  --accent: #4F6D5D;
+  --accent-strong: #3E584A;
+  --on-accent-strong: #FFFFFF;
+  --clay: #9E4A38;
+  --border-input: #7A736A;
+  --border-decor: #E2DDD3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #171918;
+    --surface-raised: #202321;
+    --text: #EBE7DF;
+    --text-muted: #B8B2A7;
+    --accent: #8FB09E;
+    --accent-strong: #8FB09E;
+    --on-accent-strong: #171918;
+    --clay: #D98C77;
+    --border-input: #8A857B;
+    --border-decor: #2E3230;
+  }
+}

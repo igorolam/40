@@ -1,0 +1,8 @@
+[
+  {
+    "name": "initial JS (gzip)",
+    "path": "dist/assets/*.js",
+    "gzip": true,
+    "limit": "180 kB"
+  }
+]

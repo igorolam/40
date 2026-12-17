@@ -1,0 +1,34 @@
+{
+  "name": "root",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r exec tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test:lint-rules": "vitest run --root tools/eslint-plugin-calm",
+    "test:brand-guard": "vitest run --root apps/web-app --config vitest.brand-guard.config.ts",
+    "test:state-schema": "vitest run --root scripts",
+    "test:unit": "pnpm --filter @app/core test && pnpm --filter @app/web-app test:unit",
+    "build": "pnpm --filter @app/web-app build",
+    "build:staging": "ALLOW_PLACEHOLDER_BRAND=true pnpm --filter @app/web-app build",
+    "size": "pnpm --filter @app/web-app size",
+    "e2e": "pnpm --filter @app/web-app e2e",
+    "validate:state": "node --experimental-strip-types scripts/validate-state.ts docs/project-state.json"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  }
+}
