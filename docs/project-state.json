@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "activeMilestone": "M4",
+  "activeMilestone": "M5",
   "milestoneStatusRule": "A milestone is passed only when every gate has status 'passed', passed:true, and non-null evidence.commitSha + evidence.verifiedAt. Derived, never set manually.",
   "milestones": [
     {
@@ -1112,114 +1112,179 @@
     {
       "id": "M5",
       "title": "Isolated landing, interactive PDF preview, license Worker",
-      "status": "pending",
+      "status": "in_progress",
       "gates": [
         {
           "id": "G5-1",
           "check": "Landing Lighthouse mobile (median of 3) >= 95 in all 4 categories; LCP <= 2.0s, TBT <= 150ms, CLS <= 0.05",
-          "command": "pnpm --filter landing lhci",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm build:landing:staging && pnpm lhci:landing",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "6dde129",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T21:16:25Z",
+            "notes": "Lighthouse 13.9.0, default mobile, simulated throttling (150 ms RTT, 1.6 Mbps, 4x CPU), local headless Chromium 158, staging landing build served with the production _headers. Median of 3 per page: / and /en/ = 100/100/100/100; LCP 1054/1053 ms, TBT 0 ms, CLS 0.0006/0. Lab numbers only; real-device field data pending M6.",
+            "engines": {
+              "verified": [
+                "chromium headless (Lighthouse 13.9.0, simulated mobile)"
+              ],
+              "pendingCi": [
+                "lighthouse on GitHub runner"
+              ]
+            }
           }
         },
         {
           "id": "G5-2",
           "check": "Interactive sample PDF preview works without login",
-          "command": "pnpm --filter landing e2e",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm e2e:landing",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "6dde129",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T21:16:25Z",
+            "notes": "21 passed: hero (one primary CTA above the fold, strict CSP/_headers, 0 cookies/storage, 0 external requests, local WOFF2), sample A4 preview (core reportModel, 1.5 pumps, 50 mcg/24h patch, bleeding table) with HE/EN toggle and two 1-page A4 sample PDFs, sections/SEO/legal/lang switch, island JS 0.34 kB, axe 0 serious/critical light/dark x HE/EN on 6 pages, keyboard.",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G5-3",
           "check": "Worker: invalid HMAC -> 401; stale timestamp (> 5 min) rejected",
-          "command": "pnpm --filter license-issuer test",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/license-issuer exec vitest run test/hmac.test.ts",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "6dde129",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T21:16:25Z",
+            "notes": "14 passed: valid 200; wrong secret/tampered body/header variants 401; 301 s old 401, 299 s 200; 61 s future 401, 59 s 200; raw body verified before JSON.parse; crypto.subtle.verify('HMAC'); 405/404/413.",
+            "engines": {
+              "verified": [
+                "Node v22 + Miniflare 4.20260730.0 (workerd, local D1)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G5-4",
           "check": "Worker: duplicate eventId idempotent via D1 UNIQUE(event_id)",
-          "command": "pnpm --filter license-issuer test --grep idempotency",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/license-issuer exec vitest run test/idempotency.test.ts",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "6dde129",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T21:16:25Z",
+            "notes": "10 passed: duplicate event -> identical 200 {received:true}, one D1 row (PRIMARY KEY event_id_hash), one delivery; delivery failure -> 502 and row released, retry delivers once; ignored/invalid events.",
+            "engines": {
+              "verified": [
+                "Node v22 + Miniflare 4.20260730.0 (workerd, local D1)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G5-5",
           "check": "Worker: mock adapters refused in production build AND runtime",
-          "command": "pnpm --filter license-issuer test --grep prod-guard",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/license-issuer exec vitest run test/prodGuard.test.ts",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "6dde129",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T21:16:25Z",
+            "notes": "14 passed: ENVIRONMENT production/missing/unknown -> 503 with mock adapters (fails closed); production refuses placeholder/http APP_ORIGIN, missing secrets, dev- kid; production registry has stubs only (501); production bundle has no mock code; build with the staging entry refused with [mock-guard] (function + CLI).",
+            "engines": {
+              "verified": [
+                "Node v22 + Miniflare 4.20260730.0 (workerd, local D1)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G5-6",
           "check": "E2E: valid webhook -> token minted -> delivered (mock) -> activates in web-app via #license=",
           "command": "pnpm e2e --grep @purchase-flow",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "6dde129",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T21:16:25Z",
+            "notes": "1 passed: signed mock webhook -> staging Worker in workerd + local D1 (1 row, 3 columns) -> Ed25519 token (ephemeral e2e- key generated per run, never stored) -> mock outbox link -> offline activation -> fragment stripped (hash empty) -> day-15 PDF unlocked (1 A4 page); duplicate webhook -> still 1 row/1 delivery; 0 CSP violations, 0 cross-origin requests from the app.",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G5-7",
           "check": "No PII (buyerEmail) in Worker logs",
-          "command": "pnpm --filter license-issuer test --grep pii",
-          "status": "pending",
-          "passed": false,
+          "command": "pnpm --filter @app/license-issuer exec vitest run test/pii.test.ts",
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "6dde129",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T21:16:25Z",
+            "notes": "3 passed: console spies over success/duplicate/bad-signature/invalid/failing-delivery (error message containing email+token)/production-refusal flows: no email, local part, domain, token, token parts, #license= or provider event id; log keys limited to evt/outcome/status/provider/tier/id(8 hex); D1 columns exactly event_id_hash,tier,created_at; outbox keeps no email.",
+            "engines": {
+              "verified": [
+                "Node v22 + Miniflare 4.20260730.0 (workerd, local D1)"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G5-8",
           "check": "0 trackers/pixels in web-app bundle (static scan)",
           "command": "pnpm test:bundle-scan",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "6dde129",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T21:16:25Z",
+            "notes": "Production-flavour web-app build (placeholder brand allowed, dev keys off, no staging extra keys) -> 15 text assets, 32 signatures, 0 findings. Landing dist also scanned: 12 text assets, 0 findings.",
+            "engines": {
+              "verified": [
+                "node v22 static scan"
+              ],
+              "pendingCi": []
+            }
           }
         },
         {
           "id": "G5-9",
           "check": "RENAME_AND_WIRE_CHECKLIST.md verified complete",
-          "command": "manual review",
-          "status": "pending",
+          "command": "manual review (pre-launch): docs/RENAME_AND_WIRE_CHECKLIST.md",
+          "status": "manual_pending_m6",
           "passed": false,
           "evidence": {
             "commitSha": null,
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": null,
+            "notes": "Checklist written/updated at 6dde129 (brand/domain swap incl. landing, pre-Ring-1 origin freeze, placeholder flag removal incl. ALLOW_EMPTY_PROD_KEYS, real payment + delivery wiring, D1/wrangler setup, Production Key Ceremony prod-k1, rotation). Completion needs real infrastructure: founder, pre-launch."
           }
         }
       ]
