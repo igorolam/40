@@ -8,5 +8,19 @@
     "./i18n/he.json": "./src/i18n/he.json",
     "./i18n/en.json": "./src/i18n/en.json"
   },
-  "scripts": { "test": "vitest run" }
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noble/ed25519": "3.3.0",
+    "@noble/hashes": "2.5.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "fast-check": "5.0.1",
+    "vitest": "5.1.2"
+  }
 }
