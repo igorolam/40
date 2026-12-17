@@ -139,3 +139,28 @@ SDD §10 and ADR-001 text list `'unsafe-inline'`/`blob:` as "retained only if pr
 2. Placeholder PWA icons (solid sage disc); real icons at brand wiring.
 3. `boot.*` copy is placeholder; not covered by the M2 copy-audit yet.
 4. Dependabot was enabled by `.github/dependabot.yml` and opened its own update runs on this branch; review before merging any of its PRs (lockfile must stay `--ignore-scripts`-clean).
+
+---
+
+## M1 founder decisions (M0 review / M1 approval, 2026-12-17) — recorded BEFORE M1 production code
+
+| # | Decision | Status |
+|---|---|---|
+| M1-D1 | **Clinical source URLs** populated in `packages/core/src/clinicalRules.ts` (list below). Every entry keeps `verificationStatus: "url_sourced_pending_clinician_signoff"`; this still blocks Ring 2 until live clinician + legal review (ADR-005). | Accepted |
+| M1-D2 | **Stryker thresholds** for `packages/core/src/clinicalEngine.ts`, `civilDate.ts`, `rational.ts`: `high: 90`, `low: 85`, `break: 85` (G1-2). Equivalent mutants that cannot be killed are listed explicitly in this file with reasoning; tests are never weakened to raise the score. | Accepted |
+| M1-D3 | **Systemic clock reset (FD-5 alignment):** only non-voided, non-superseded `estrogen` / `progestogen` events of type `initiated`, `dose_changed`, `form_changed` reset the 90-day change clock. `testosterone`, `supplement`, `local_vaginal`, `non_hormonal` (and `other`) never reset it. `HrtRegimenItem.category` is extended additively with `local_vaginal` and `non_hormonal` (FD-5). | Accepted |
+| M1-D4 | **Export stripping & atomic restore:** `pinHash` and `licenseToken` are stripped from JSON, CSV and `.enc`; `.enc` restore keeps the earliest `trialStartedAt` and any active valid license; >10 MB or Zod failure leaves IndexedDB untouched. | Accepted |
+| M1-D5 | **PBKDF2:** production default `600_000` PBKDF2-SHA256 iterations; at least one test runs the full 600k path (AAD binding, random salt/IV, bit-flip rejection over header, IV, ciphertext, tag). Faster iteration counts are allowed only through an explicit test-constructed policy object. | Accepted |
+| M1-D6 | **Copy-audit** test over `he.json` / `en.json` (banned list from `VOICE_OF_CUSTOMER.md`, FD-4 allowlist for `"It's not all in your head"`) moves forward into M1. | Accepted |
+| M1-D7 | **Scope lock:** M1 = `packages/core` + `packages/storage` + Vitest/fast-check/TZ matrix/Stryker/bench/CI wiring. No UI screens, PDF, Worker, CSP/`_headers`. Dependabot schedule → `monthly` while CI billing is pending. | Accepted |
+
+**Clinical sources (M1-D1).** The agent recorded these URLs exactly as supplied by the founder. **Unverified assumption:** the agent has NOT fetched or read these documents; it has not confirmed that their content supports the specific constants mapped to them below. Clinician sign-off remains required.
+| Key | Source | Date | URL |
+|---|---|---|---|
+| `BMS_UNSCHEDULED_BLEEDING_2026` | BMS — Management of unscheduled bleeding on HRT | May 2026 | https://thebms.org.uk/wp-content/uploads/2026/06/01-NEW-BMS-GUIDELINE-Management-of-unscheduled-bleeding-HRT-MAY2026-D.pdf |
+| `BMS_PROGESTOGENS_2026` | BMS Tools for Clinicians — Progestogens & endometrial protection | May 2026 | https://thebms.org.uk/wp-content/uploads/2026/05/14-NEW-BMS-TfC-Progestogens-and-endometrial-protection-MAY2026-A.pdf |
+| `NICE_NG23` | NICE NG23 Menopause — Recommendations | current web version | https://www.nice.org.uk/guidance/ng23/chapter/recommendations |
+| `AMS_SYMPTOM_SCORE_CARD_2025` | Australasian Menopause Society — Symptom Score Card (0–3) | 2025 | https://menopause.org.au/images/stories/infosheets/docs/AMS_Symptom_score_card_2025.pdf |
+| `AMS_APPOINTMENT_GUIDE` | AMS — Appointment guide: menopause and midlife | undated | https://www.menopause.org.au/images/members/Appointment_guide_Menopause_and_midlife.pdf |
+| `MENOPAUSE_SOCIETY_2024` | The Menopause Society — Preparing for a menopause visit | Feb 2024 | https://menopause.org/wp-content/uploads/press-release/preparing-for-menopause-visit.pdf |
+| `MACCABI_2026` | Maccabi Health Services — menopause consultation; perimenopause bleeding | Aug 2026 | https://www.maccabi4u.co.il/maccabi_circles/women-health/menopause_consultation/ and https://www.maccabi4u.co.il/maccabi_circles/women-health/perimenopause_bleeding/ |
