@@ -23,3 +23,8 @@ export * from "./schedule.ts";
 export * from "./checkIn.ts";
 export * from "./richText.ts";
 export * from "./reportModel.ts";
+export * from "./devLicenseKeys.ts";
+export * from "./licenseActivation.ts";
+export * from "./pin.ts";
+export * from "./passphrase.ts";
+export * from "./backupReminder.ts";

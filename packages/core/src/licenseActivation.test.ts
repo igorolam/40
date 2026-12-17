@@ -25,7 +25,7 @@ describe("license: activation (G4-7)", () => {
     expect(r).toEqual({ ok: true, tier: status === "licensed_paid" ? "paid" : "open_door", profile: { ...base, licenseToken: token, licenseStatus: status } });
   });
   it("license: does not mutate the input profile", () => {
-    const copy = structuredClone(base);
+    const copy = JSON.parse(JSON.stringify(base)) as UserProfile;
     activateLicense(base, DEV_LICENSE_TOKENS.paid, DEV_PUBLIC_KEYS);
     expect(base).toEqual(copy);
   });
@@ -40,6 +40,9 @@ describe("license: activation (G4-7)", () => {
   it("license: a pasted full activation link is accepted (fragment form)", () => {
     const r = activateLicense(base, `https://app.example.invalid/#license=${DEV_LICENSE_TOKENS.openDoor}`, DEV_PUBLIC_KEYS);
     expect(r).toMatchObject({ ok: true, tier: "open_door" });
+  });
+  it("license: a pasted link with a malformed fragment is rejected", () => {
+    expect(activateLicense(base, "https://app.example.invalid/#license=<script>", DEV_PUBLIC_KEYS)).toEqual({ ok: false, reason: "malformed" });
   });
   it("license: a pasted query-string link is NOT accepted (fragment only, ADR-006)", () => {
     expect(activateLicense(base, `https://app.example.invalid/?license=${DEV_LICENSE_TOKENS.paid}`, DEV_PUBLIC_KEYS)).toEqual({ ok: false, reason: "malformed" });

@@ -61,6 +61,7 @@ for (const scheme of ["light", "dark"] as const) {
       await openVault(page, locale);
       await page.getByLabel(L(locale, "vault.pin.new")).fill("1234");
       await page.getByRole("button", { name: L(locale, "vault.pin.set") }).click();
+      await expect(page.getByText(L(locale, "vault.pin.on"))).toBeVisible();
       await setHidden(page, true);
       await setHidden(page, false);
       await expect(page.getByRole("heading", { level: 1, name: L(locale, "lock.title") })).toBeVisible();

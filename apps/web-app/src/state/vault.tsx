@@ -6,7 +6,7 @@
  *  - `QuotaExceededError` on a write -> calm notice; committed data untouched.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { nextLastSeenAt, type DailyCheckIn, type DoseChangeEvent, type HrtRegimenItem, type UserProfile } from "@app/core";
+import { hashPin, nextLastSeenAt, resolveLicenseStatus, type DailyCheckIn, type DoseChangeEvent, type HrtRegimenItem, type LicenseStatus, type UserProfile } from "@app/core";
 import {
   addRegimenItemWithEvent,
   appendDoseEvent,
@@ -17,6 +17,7 @@ import {
   listDoseEvents,
   listRegimenItems,
   openVaultDb,
+  patchProfile,
   putCheckIn,
   saveProfile as repoSaveProfile,
   updateRegimenItem,
@@ -24,6 +25,10 @@ import {
 } from "@app/storage";
 
 export type StorageIssue = "quota" | "other" | null;
+export type LicenseNotice = "activated" | "invalid" | null;
+
+/** Lazy ed25519 chunk (M4-D2): never part of the boot bundle. */
+const loadVerifier = () => import("../license/verify.ts");
 
 export interface Vault {
   readonly status: "loading" | "ready" | "recovery";
@@ -43,6 +48,18 @@ export interface Vault {
   saveCheckIn(c: DailyCheckIn): Promise<void>;
   reportIssue(e: unknown): void;
   clearIssue(): void;
+  /** Effective status now (trial clock from max(now, lastSeenAt); a stored license counts until proven invalid). */
+  readonly licenseStatus: LicenseStatus | null;
+  readonly licenseNotice: LicenseNotice;
+  clearLicenseNotice(): void;
+  /** Verifies a pasted key / activation link offline and stores it. */
+  activateLicense(input: string): Promise<boolean>;
+  setPin(pin: string): Promise<boolean>;
+  clearPin(): Promise<boolean>;
+  /** The open database (for the lazy Vault chunk: exports, restore, backup metadata). */
+  getDb(): VaultDb | null;
+  /** Re-reads profile, items and events (after a restore). */
+  refresh(): Promise<void>;
 }
 
 const VaultContext = createContext<Vault | null>(null);
@@ -53,7 +70,7 @@ export function useVault(): Vault {
   return v;
 }
 
-export function VaultProvider({ children }: { children: ReactNode }) {
+export function VaultProvider({ children, pendingLicense = null }: { children: ReactNode; pendingLicense?: string | null }) {
   const dbRef = useRef<VaultDb | null>(null);
   const [status, setStatus] = useState<Vault["status"]>("loading");
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -61,6 +78,9 @@ export function VaultProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useState<readonly DoseChangeEvent[]>([]);
   const [versionChanged, setVersionChanged] = useState(false);
   const [storageIssue, setStorageIssue] = useState<StorageIssue>(null);
+  const [licenseNotice, setLicenseNotice] = useState<LicenseNotice>(null);
+  const [storedLicenseValid, setStoredLicenseValid] = useState<boolean | null>(null);
+  const pending = useRef<string | null>(pendingLicense);
 
   const refresh = useCallback(async () => {
     const db = dbRef.current;
@@ -78,13 +98,10 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     (async () => {
       try {
         await db.open();
-        const p = await getProfile(db);
-        if (p) {
-          try {
-            await repoSaveProfile(db, { ...p, lastSeenAt: nextLastSeenAt(p.lastSeenAt, new Date()) }); // ADR-006 monotonic
-          } catch {
-            /* a full disk must not block opening the journal */
-          }
+        try {
+          await touch(db); // ADR-006: monotonic lastSeenAt + resolved trial status on every app open
+        } catch {
+          /* a full disk must not block opening the journal */
         }
         if (cancelled) return;
         await refresh();
@@ -99,14 +116,78 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     };
   }, [refresh]);
 
+  // Re-verify a stored license in the lazy chunk; an invalid one is downgraded and persisted.
+  const storedToken = profile?.licenseToken;
+  useEffect(() => {
+    if (status !== "ready" || storedToken === undefined) return;
+    let cancelled = false;
+    void loadVerifier().then(async ({ isLicenseValid }) => {
+      const ok = isLicenseValid(storedToken);
+      if (cancelled) return;
+      setStoredLicenseValid(ok);
+      if (!ok && dbRef.current) {
+        await patchProfile(dbRef.current, ({ licenseToken: _t, ...rest }) => ({ ...rest, licenseStatus: resolveLicenseStatus({ ...rest, licenseStatus: "trial" }, new Date(), () => false) })).catch(() => undefined);
+        await refresh();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [status, storedToken, refresh]);
+
+  // Returning to the app also advances lastSeenAt (and re-resolves the trial status).
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && dbRef.current) void touch(dbRef.current).then(refresh, () => undefined);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [refresh]);
+
+  const activateLicense = useCallback(
+    async (input: string): Promise<boolean> => {
+      const db = dbRef.current;
+      if (!db) return false;
+      try {
+        const { activate } = await loadVerifier();
+        let ok = false;
+        await patchProfile(db, (cur) => {
+          const r = activate(cur, input);
+          ok = r.ok;
+          return r.ok ? r.profile : cur;
+        });
+        setLicenseNotice(ok ? "activated" : "invalid");
+        if (ok) setStoredLicenseValid(true);
+        await refresh();
+        return ok;
+      } catch (e) {
+        setStorageIssue(classifyStorageError(e) === "quota" ? "quota" : "other");
+        return false;
+      }
+    },
+    [refresh],
+  );
+
+  // A `#license=` fragment captured on boot is applied once a profile exists (right away, or after onboarding).
+  const hasProfile = profile !== null;
+  useEffect(() => {
+    if (status !== "ready" || !hasProfile || pending.current === null) return;
+    const token = pending.current;
+    pending.current = null;
+    void activateLicense(token);
+  }, [status, hasProfile, activateLicense]);
+
+  const getDb = useCallback(() => dbRef.current, []);
   const reportIssue = useCallback((e: unknown) => setStorageIssue(classifyStorageError(e) === "quota" ? "quota" : "other"), []);
   const clearIssue = useCallback(() => setStorageIssue(null), []);
   // Stable identities: the Today autosaver captures these once.
   const loadCheckIn = useCallback(async (date: string) => (dbRef.current ? getCheckIn(dbRef.current, date) : null), []);
   const loadCheckInsBetween = useCallback(async (from: string, to: string) => (dbRef.current ? listCheckInsBetween(dbRef.current, from, to) : []), []);
   const saveCheckIn = useCallback(async (c: DailyCheckIn) => {
-    if (!dbRef.current) throw new Error("database not open");
-    await putCheckIn(dbRef.current, c);
+    const db = dbRef.current;
+    if (!db) throw new Error("database not open");
+    await putCheckIn(db, c);
+    void touch(db).catch(() => undefined); // a check-in is also "seen" (ADR-006)
   }, []);
 
   const guarded = useCallback(
@@ -143,8 +224,31 @@ export function VaultProvider({ children }: { children: ReactNode }) {
       saveCheckIn,
       reportIssue,
       clearIssue,
+      licenseStatus: profile ? resolveLicenseStatus(profile, new Date(), () => storedLicenseValid !== false) : null,
+      licenseNotice,
+      clearLicenseNotice: () => setLicenseNotice(null),
+      activateLicense,
+      setPin: (pin) => guarded((db) => setPinHash(db, pin)),
+      clearPin: () => guarded(async (db) => void (await patchProfile(db, ({ pinHash: _h, ...rest }) => rest))),
+      getDb,
+      refresh,
     }),
-    [status, profile, items, events, versionChanged, storageIssue, guarded, reportIssue, clearIssue, loadCheckIn, loadCheckInsBetween, saveCheckIn],
+    [status, profile, items, events, versionChanged, storageIssue, guarded, reportIssue, clearIssue, loadCheckIn, loadCheckInsBetween, saveCheckIn, licenseNotice, storedLicenseValid, activateLicense, refresh, getDb],
   );
   return <VaultContext.Provider value={value}>{children}</VaultContext.Provider>;
+}
+
+/** Monotonic lastSeenAt + persisted trial status (a stored license is kept until the lazy verifier says otherwise). */
+async function touch(db: VaultDb): Promise<void> {
+  const now = new Date();
+  await patchProfile(db, (p) => {
+    const lastSeenAt = nextLastSeenAt(p.lastSeenAt, now);
+    const next = { ...p, lastSeenAt };
+    return { ...next, licenseStatus: resolveLicenseStatus(next, now, () => true) };
+  });
+}
+
+async function setPinHash(db: VaultDb, pin: string): Promise<void> {
+  const h = await hashPin(pin, crypto);
+  await patchProfile(db, (p) => ({ ...p, pinHash: h }));
 }

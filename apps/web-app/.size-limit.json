@@ -1,9 +1,15 @@
 [
   {
-    "name": "initial boot bundle: entry graph JS, excluding the lazy PDF chunk and fonts (gzip, M3-D6)",
-    "path": ["dist/assets/*.js", "!dist/assets/pdf-*.js"],
+    "name": "initial boot bundle: entry graph JS only = index-*.js + rolldown-runtime-*.js (gzip, M3-D6; entry-graph equality asserted in build/brandGuard.test.ts)",
+    "path": ["dist/assets/index-*.js", "dist/assets/rolldown-runtime-*.js"],
     "gzip": true,
     "limit": "180 kB"
+  },
+  {
+    "name": "lazy app chunks: Vault, restore, exports, ed25519 verifier, recovery export (gzip, M4-D2)",
+    "path": ["dist/assets/*.js", "!dist/assets/index-*.js", "!dist/assets/rolldown-runtime-*.js", "!dist/assets/pdf-*.js"],
+    "gzip": true,
+    "limit": "40 kB"
   },
   {
     "name": "lazy PDF chunk: engine + bundled Heebo TTF subset (gzip, M3-D6)",

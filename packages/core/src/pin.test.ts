@@ -1,8 +1,7 @@
-import { webcrypto } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { hashPin, isValidPin, verifyPin, type PinCrypto } from "./pin.ts";
 
-const c = webcrypto as unknown as PinCrypto;
+const c = (globalThis as unknown as { crypto: PinCrypto }).crypto;
 
 describe("pin: privacy screen, not encryption (G4-3)", () => {
   it.each(["0000", "1234", "9876"])("pin: %s is a valid 4-digit PIN", (p) => expect(isValidPin(p)).toBe(true));

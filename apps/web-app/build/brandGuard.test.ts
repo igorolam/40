@@ -46,6 +46,17 @@ describe("G0-10 real `vite build` (integration)", () => {
     expect(fs.existsSync(path.join(out, "index.html"))).toBe(true);
     // M4-D4: staging/preview builds carry the dev-k1 verification key (pre-signed dev tokens activate there)
     expect(scanDistForDevLicenseKeys(out).length).toBeGreaterThan(0);
+    // M4-D2: the size-limit "initial boot bundle" glob (index-*.js + rolldown-runtime-*.js) IS the entry graph:
+    // index.html loads/preloads only those two, and the entry's static imports are only the runtime.
+    const html = fs.readFileSync(path.join(out, "index.html"), "utf8");
+    const js = [...html.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g)].map((m) => m[1]!).sort();
+    const names = js.map((f) => f.replace(/-[\w-]{8}\.js$/, ""));
+    expect(names).toContain("index");
+    expect(names.every((n) => n === "index" || n === "rolldown-runtime"), names.join(",")).toBe(true); // runtime chunk is emitted only when needed
+    const entry = js.find((f) => f.startsWith("index-"))!;
+    const code = fs.readFileSync(path.join(out, "assets", entry), "utf8");
+    const staticImports = [...code.matchAll(/(?:^|[;\s}])import\s*(?:[\w${},*\s]+from\s*)?"\.\/([^"]+)"/g)].map((m) => m[1]!);
+    expect(staticImports.every((f) => f.startsWith("rolldown-runtime-"))).toBe(true);
   });
   it("staging build with ALLOW_DEV_LICENSE_KEYS=false contains NO dev-k1 key (define + tree-shaking really drop it)", () => {
     const { r, out } = run({ ALLOW_PLACEHOLDER_BRAND: "true", ALLOW_DEV_LICENSE_KEYS: "false" });

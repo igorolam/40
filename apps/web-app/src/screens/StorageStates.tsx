@@ -1,9 +1,11 @@
+import { lazy, Suspense } from "react";
 import { useVault } from "../state/vault.tsx";
 import { ScreenTitle } from "../ui/Heading.tsx";
 import { useT } from "../ui/i18n.tsx";
 import { btnPrimary, card } from "../ui/styles.ts";
 
 const reload = () => window.location.reload();
+const RecoveryExport = lazy(() => import("./RecoveryExport.tsx"));
 
 /** A newer tab upgraded the database: our connection is closed (SDD §6). Calm, never an alert. */
 export function VersionPrompt() {
@@ -39,6 +41,9 @@ export function Recovery() {
       <button type="button" className={`${btnPrimary} self-start`} onClick={reload}>
         {t("storage.reload")}
       </button>
+      <Suspense fallback={null}>
+        <RecoveryExport />
+      </Suspense>
     </main>
   );
 }

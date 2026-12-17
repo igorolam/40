@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { brandConfig } from "@app/core";
-import { assertBrandAllowed, scanDistForPlaceholders } from "./build/brandGuard.ts";
+import { allowDevLicenseKeys, assertBrandAllowed, scanDistForDevLicenseKeys, scanDistForPlaceholders } from "./build/brandGuard.ts";
 
 function buildId(): string {
   if (process.env.BUILD_ID) return process.env.BUILD_ID;
@@ -27,6 +27,8 @@ function brandGuard(isProduction: boolean, allowPlaceholder: boolean): Plugin {
       if (!isProduction || allowPlaceholder) return;
       const hits = scanDistForPlaceholders(outDir);
       if (hits.length) throw new Error(`[brand-guard] placeholder marker found in build output: ${hits.join(", ")}`);
+      const dev = scanDistForDevLicenseKeys(outDir);
+      if (dev.length) throw new Error(`[brand-guard] dev-k1 license key found in production build output: ${dev.join(", ")}`);
     },
   };
 }
@@ -40,9 +42,12 @@ function htmlVars(id: string): Plugin {
 
 export default defineConfig(({ command, mode }) => {
   const isProduction = command === "build" && mode === "production";
+  const allowPlaceholder = process.env.ALLOW_PLACEHOLDER_BRAND === "true";
+  const devKeys = allowDevLicenseKeys({ isProduction, allowPlaceholder, override: process.env.ALLOW_DEV_LICENSE_KEYS });
   return {
+    define: { __ALLOW_DEV_LICENSE_KEYS__: JSON.stringify(devKeys) },
     plugins: [
-      brandGuard(isProduction, process.env.ALLOW_PLACEHOLDER_BRAND === "true"),
+      brandGuard(isProduction, allowPlaceholder),
       react(),
       tailwindcss(),
       htmlVars(buildId()),

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { captureLicenseFragment } from "./fragment.ts";
 
-const TOKEN = "eyJhIjoxfQ.c2ln";
+const SAMPLE_FRAGMENT_VALUE = "eyJhIjoxfQ.c2ln";
 function loc(hash: string, search = "") {
   const replaceState = vi.fn();
   return { location: { hash, pathname: "/app/", search }, history: { state: { s: 1 }, replaceState }, replaceState };
@@ -9,8 +9,8 @@ function loc(hash: string, search = "") {
 
 describe("license fragment capture (G4-7, ADR-006)", () => {
   it("captures #license=<token> and strips the fragment with replaceState (path + query kept)", () => {
-    const l = loc(`#license=${TOKEN}`, "?a=1");
-    expect(captureLicenseFragment(l.location, l.history)).toBe(TOKEN);
+    const l = loc(`#license=${SAMPLE_FRAGMENT_VALUE}`, "?a=1");
+    expect(captureLicenseFragment(l.location, l.history)).toBe(SAMPLE_FRAGMENT_VALUE);
     expect(l.replaceState).toHaveBeenCalledTimes(1);
     expect(l.replaceState).toHaveBeenCalledWith({ s: 1 }, "", "/app/?a=1");
   });
@@ -20,7 +20,7 @@ describe("license fragment capture (G4-7, ADR-006)", () => {
     expect(l.replaceState).toHaveBeenCalledWith({ s: 1 }, "", "/app/");
   });
   it("?license= in the query string is ignored and left alone", () => {
-    const l = loc("", `?license=${TOKEN}`);
+    const l = loc("", `?license=${SAMPLE_FRAGMENT_VALUE}`);
     expect(captureLicenseFragment(l.location, l.history)).toBeNull();
     expect(l.replaceState).not.toHaveBeenCalled();
   });

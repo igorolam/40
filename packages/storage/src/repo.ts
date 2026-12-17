@@ -13,6 +13,7 @@ import {
   byCreatedAt,
   compareCivil,
   isCivilDate,
+  nextLastSeenAt,
 } from "@app/core";
 import type { z } from "zod";
 import type { VaultDb } from "./db.ts";
@@ -42,8 +43,28 @@ export async function getProfile(db: VaultDb): Promise<UserProfile | null> {
   return (await db.profile.get("singleton")) ?? null;
 }
 
+/** Full-profile save. `lastSeenAt` is monotonic here too (ADR-006): a stale save can never move it backwards. */
 export async function saveProfile(db: VaultDb, profile: UserProfile): Promise<void> {
-  await db.profile.put(validate(UserProfileSchema, profile));
+  const v = validate(UserProfileSchema, profile);
+  await db.transaction("rw", db.profile, async () => {
+    const cur = await db.profile.get(v.id);
+    await db.profile.put(cur ? { ...v, lastSeenAt: nextLastSeenAt(cur.lastSeenAt, new Date(Date.parse(v.lastSeenAt))) } : v);
+  });
+}
+
+/**
+ * Transactional read-modify-write of the stored profile (M4: PIN, license, lastSeenAt touches) so a concurrent
+ * writer's fields are never clobbered by a stale in-memory copy. Returns the new profile, or null if none exists.
+ */
+export async function patchProfile(db: VaultDb, fn: (current: UserProfile) => UserProfile): Promise<UserProfile | null> {
+  return db.transaction("rw", db.profile, async () => {
+    const cur = await db.profile.get("singleton");
+    if (!cur) return null;
+    const next = validate(UserProfileSchema, fn(cur));
+    const merged = { ...next, lastSeenAt: nextLastSeenAt(cur.lastSeenAt, new Date(Date.parse(next.lastSeenAt))) };
+    await db.profile.put(merged);
+    return merged;
+  });
 }
 
 export async function addRegimenItem(db: VaultDb, item: HrtRegimenItem): Promise<void> {

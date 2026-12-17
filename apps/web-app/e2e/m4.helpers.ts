@@ -76,7 +76,7 @@ export async function seed90Days(page: Page, locale: Locale): Promise<string> {
 
 /** Fills the restore panel (Vault or onboarding) and taps Restore. */
 export async function restoreFrom(page: Page, locale: Locale, file: string, passphrase: string) {
-  await page.getByLabel(L(locale, "restore.file")).setInputFiles(file);
-  await page.getByLabel(L(locale, "restore.passphrase")).fill(passphrase);
+  await page.getByLabel(L(locale, "restore.file"), { exact: true }).setInputFiles(file);
+  await page.getByLabel(L(locale, "restore.passphrase"), { exact: true }).fill(passphrase);
   await page.getByRole("button", { name: L(locale, "restore.action"), exact: true }).click();
 }

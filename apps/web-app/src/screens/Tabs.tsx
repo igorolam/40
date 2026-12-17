@@ -1,10 +1,13 @@
-import { useState, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import type { UserProfile } from "@app/core";
 import { useT } from "../ui/i18n.tsx";
 import { Today } from "./Today.tsx";
 import { Hrt } from "./Hrt.tsx";
 import { Report } from "./Report.tsx";
-import { VaultPlaceholder } from "./Placeholders.tsx";
+import { ScreenTitle } from "../ui/Heading.tsx";
+
+/** Lazy chunk (M4-D2): exports, .enc crypto, restore, PIN setup and license entry stay out of the boot bundle. */
+const Vault = lazy(() => import("./Vault.tsx"));
 
 export type TabId = "today" | "hrt" | "report" | "vault";
 const TABS: readonly TabId[] = ["today", "hrt", "report", "vault"];
@@ -25,7 +28,11 @@ export function Tabs({ profile }: { profile: UserProfile }) {
         {tab === "today" && <Today profile={profile} />}
         {tab === "hrt" && <Hrt profile={profile} />}
         {tab === "report" && <Report profile={profile} />}
-        {tab === "vault" && <VaultPlaceholder />}
+        {tab === "vault" && (
+          <Suspense fallback={<VaultLoading />}>
+            <Vault profile={profile} />
+          </Suspense>
+        )}
       </main>
       <nav aria-label={t("nav.label")} className="fixed inset-x-0 bottom-0 border-t border-decor bg-raised pb-[env(safe-area-inset-bottom)]">
         <ul className="mx-auto grid max-w-xl grid-cols-4">
@@ -47,5 +54,17 @@ export function Tabs({ profile }: { profile: UserProfile }) {
         </ul>
       </nav>
     </>
+  );
+}
+
+function VaultLoading() {
+  const { t } = useT();
+  return (
+    <section className="flex flex-col gap-4">
+      <ScreenTitle>{t("vault.title")}</ScreenTitle>
+      <p role="status" className="text-base text-muted">
+        {t("vault.loading")}
+      </p>
+    </section>
   );
 }

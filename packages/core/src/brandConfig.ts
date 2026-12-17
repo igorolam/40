@@ -10,6 +10,8 @@ export interface BrandConfig {
   readonly appOrigin: string;
   readonly landingOrigin: string;
   readonly supportEmail: string;
+  /** ADR-007: how a key is obtained. `license_only` = keys are issued out of band and pasted / opened via link. */
+  readonly checkoutMode: "license_only" | "external_checkout" | "prelaunch_free";
 }
 
 export const brandConfig: BrandConfig = {
@@ -18,6 +20,7 @@ export const brandConfig: BrandConfig = {
   appOrigin: "https://app.example.invalid",
   landingOrigin: "https://www.example.invalid",
   supportEmail: "support@example.invalid",
+  checkoutMode: "license_only",
 };
 
 export const PLACEHOLDER_ORIGIN_MARKER = "example.invalid";

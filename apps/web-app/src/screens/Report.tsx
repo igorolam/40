@@ -14,6 +14,8 @@ import {
   type UserProfile,
 } from "@app/core";
 import { createAutosaver, type Autosaver } from "../lib/autosave.ts";
+import { downloadBlob } from "../lib/download.ts";
+import { UnlockCard } from "./UnlockCard.tsx";
 import { useCivilToday } from "../state/useCivilToday.ts";
 import { useVault } from "../state/vault.tsx";
 import { ScreenTitle } from "../ui/Heading.tsx";
@@ -261,26 +263,18 @@ export function Report({ profile }: { profile: UserProfile }) {
   };
 
   const download = async () => {
-    if (!model || pdf === "generating") return;
+    if (!model || pdf === "generating" || gated) return;
     setPdf("generating");
     try {
       void saverRef.current?.flush();
-      const blob = await (await loadPdfModule()).generateReportPdf(model);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = model.fileName;
-      a.hidden = true;
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      downloadBlob(await (await loadPdfModule()).generateReportPdf(model), model.fileName);
       setPdf("downloaded");
     } catch {
       setPdf("error");
     }
   };
 
+  const gated = vault.licenseStatus === "trial_expired"; // G4-6: only a NEW PDF download is gated
   const status: Record<PdfState, string> = { idle: "", generating: t("report.generating"), downloaded: t("report.downloaded"), error: t("report.error") };
 
   return (
@@ -344,14 +338,18 @@ export function Report({ profile }: { profile: UserProfile }) {
         </fieldset>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <button type="button" className={btnPrimary} onClick={() => void download()} disabled={!model} aria-busy={pdf === "generating"}>
-          {t("report.download")}
-        </button>
-        <p role="status" className="min-h-6 text-base text-ink">
-          {status[pdf]}
-        </p>
-      </div>
+      {gated ? (
+        <UnlockCard />
+      ) : (
+        <div className="flex flex-col gap-2">
+          <button type="button" className={btnPrimary} onClick={() => void download()} disabled={!model} aria-busy={pdf === "generating"}>
+            {t("report.download")}
+          </button>
+          <p role="status" className="min-h-6 text-base text-ink">
+            {status[pdf]}
+          </p>
+        </div>
+      )}
 
       {model && <Preview model={model} label={t("report.preview.title")} />}
     </section>

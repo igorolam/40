@@ -163,6 +163,7 @@ test("@vault-cycle G4-4 seed 90 d -> .enc (real 600k PBKDF2 + AES-GCM) -> wrong/
   );
   expect(wiped).toBe("deleted");
   await page.reload();
+  await page.getByRole("button", { name: "English" }).click(); // no profile any more: back to the default locale
   await expect(page.getByRole("button", { name: L("en", "onboarding.welcome.start") })).toBeVisible();
   for (const s of STORES) expect(await readStore(page, s)).toEqual([]);
 
@@ -176,7 +177,7 @@ test("@vault-cycle G4-4 seed 90 d -> .enc (real 600k PBKDF2 + AES-GCM) -> wrong/
   expect(after.regimenItems).toEqual(before.regimenItems);
   expect(after.doseEvents).toEqual(before.doseEvents);
   expect(after.checkIns).toEqual(before.checkIns);
-  const [pb, pa] = [before.profile[0] as Record<string, unknown>, after.profile[0] as Record<string, unknown>];
+  const [pb, pa] = [before.profile![0] as Record<string, unknown>, after.profile![0] as Record<string, unknown>];
   const { lastSeenAt: lb, ...restB } = pb;
   const { lastSeenAt: la, ...restA } = pa;
   expect(restA).toEqual(restB); // every field equal; lastSeenAt is monotonic by design (ADR-006)
@@ -249,16 +250,20 @@ test("@recovery-export M2 debt: VersionError recovery screen offers JSON + .enc 
         a.onsuccess = () => (a.result.close(), resolve());
       }),
   );
-  // Fault injection (test-only): the app's VERSIONED open (Dexie) hits a genuine VersionError; an unversioned raw
-  // open (the emergency reader) still reaches the real database.
+  // Fault injection (test-only): every open of the journal made by the app's Dexie layer (boot bundle; Dexie 4 also
+  // retries without a version) is routed to a genuine browser VersionError. Opens issued from the lazy
+  // RecoveryExport chunk (the emergency raw reader) reach the real database — i.e. "Dexie cannot open it, a raw
+  // read still can", the situation the recovery export exists for.
   await page.addInitScript(() => {
     const orig = IDBFactory.prototype.open;
     IDBFactory.prototype.open = function (this: IDBFactory, name: string, version?: number) {
-      if (name === "local-health-vault" && version !== undefined) return orig.call(this, "lhv-versionerror-probe", 1);
+      const fromRecovery = /\/assets\/RecoveryExport-/.test(new Error().stack ?? "");
+      if (name === "local-health-vault" && !fromRecovery) return orig.call(this, "lhv-versionerror-probe", 1);
       return version === undefined ? orig.call(this, name) : orig.call(this, name, version);
     };
   });
   await page.reload();
+  await page.getByRole("button", { name: "English" }).click(); // the profile is unreadable here: default locale
   await expect(page.getByRole("heading", { level: 1, name: L("en", "recovery.title") })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: L("en", "recovery.export.title") })).toBeVisible();
   const json = await clickDownload(page, info, L("en", "recovery.export.json"), "recovery.json");
@@ -266,7 +271,7 @@ test("@recovery-export M2 debt: VersionError recovery screen offers JSON + .enc 
   expect(payload.checkIns.map((c: { freeNote?: string }) => c.freeNote)).toEqual(["RECOVERY-MARKER"]);
   expect(payload.profile).not.toHaveProperty("pinHash");
   expect(json.text).not.toContain("pin1:");
-  await page.getByLabel(L("en", "vault.backup.passphrase")).fill("recovery passphrase 1");
+  await page.getByLabel(L("en", "vault.backup.passphrase"), { exact: true }).fill("recovery passphrase 1");
   const enc = await clickDownload(page, info, L("en", "recovery.export.enc"), "recovery.enc");
   const dec = JSON.parse(await decryptInNode(enc.text, "recovery passphrase 1"));
   expect(dec.checkIns).toHaveLength(1);

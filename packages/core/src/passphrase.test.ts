@@ -1,6 +1,7 @@
-import { webcrypto } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { generatePassphrase, isAcceptablePassphrase, MIN_PASSPHRASE_LENGTH, PASSPHRASE_ALPHABET } from "./passphrase.ts";
+
+const webcrypto = (globalThis as unknown as { crypto: { getRandomValues<T extends Uint8Array>(a: T): T } }).crypto;
 
 describe("passphrase: recovery passphrase generator (G4-4)", () => {
   it("passphrase: 6 groups of 4 symbols from a 32-symbol unambiguous alphabet (120 bits)", () => {

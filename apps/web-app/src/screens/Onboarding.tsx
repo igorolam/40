@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { civilDateFromLocal, CONTRACEPTION_PRESETS, MAX_TRACKED_SYMPTOMS, SYMPTOMS, t as tr, toggleTrackedSymptom, type Locale, type UserProfile } from "@app/core";
 import { useVault } from "../state/vault.tsx";
 import { ScreenTitle } from "../ui/Heading.tsx";
@@ -6,6 +6,8 @@ import { useT } from "../ui/i18n.tsx";
 import { btnPrimary, btnQuiet, btnSecondary, chip, field, legend, rowChoice, hiddenInput } from "../ui/styles.ts";
 
 type Uterus = "yes" | "no" | "unsure" | null;
+/** New device: restore an `.enc` backup instead of starting fresh (lazy chunk, M4 agent call 2). */
+const RestorePanel = lazy(() => import("./RestorePanel.tsx"));
 const TOTAL = 3;
 
 const isIos = () =>
@@ -21,6 +23,7 @@ export function Onboarding({ locale }: { locale: Locale }) {
   const [uterus, setUterus] = useState<Uterus>(null);
   const [contraception, setContraception] = useState("");
   const [birthYear, setBirthYear] = useState("");
+  const [restoring, setRestoring] = useState(false);
 
   const finish = async () => {
     const now = new Date();
@@ -69,6 +72,17 @@ export function Onboarding({ locale }: { locale: Locale }) {
         <button type="button" className={`${btnPrimary} self-start`} onClick={() => setStep(1)}>
           {t("onboarding.welcome.start")}
         </button>
+        {restoring ? (
+          <div className="rounded-2xl border border-decor bg-raised p-4">
+            <Suspense fallback={null}>
+              <RestorePanel />
+            </Suspense>
+          </div>
+        ) : (
+          <button type="button" className={`${btnQuiet} self-start`} onClick={() => setRestoring(true)}>
+            {t("onboarding.restore")}
+          </button>
+        )}
       </main>
     );
   }

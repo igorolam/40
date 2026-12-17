@@ -9,7 +9,10 @@ import { decodeBase64, decodeBase64Url, utf8Decode } from "./base64.ts";
 import { canonicalJson } from "./canonical.ts";
 import { CivilDateSchema } from "./schema.ts";
 
-export const MAX_TOKEN_LENGTH = 1024;
+import { MAX_TOKEN_LENGTH } from "./licenseFragment.ts";
+
+// Fragment parsing lives in its own module so the boot bundle can use it without pulling @noble/ed25519 (M4-D2).
+export { extractLicenseFromFragment, MAX_TOKEN_LENGTH } from "./licenseFragment.ts";
 
 /**
  * Bundled verification keys by `kid`. Intentionally EMPTY until the M5 key ceremony (private keys never in Git):
@@ -65,12 +68,4 @@ export function verifyLicenseToken(token: string, publicKeys: Readonly<Record<st
     return { ok: false, reason: "bad_signature" };
   }
   return { ok: true, payload: parsed.data };
-}
-
-const FRAGMENT = /^#license=([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/;
-
-/** Activation is fragment-only (`#license=<token>`); query strings and other fragment shapes are ignored. */
-export function extractLicenseFromFragment(hash: string): string | null {
-  const m = FRAGMENT.exec(hash);
-  return m && m[1]!.length <= MAX_TOKEN_LENGTH ? m[1]! : null;
 }

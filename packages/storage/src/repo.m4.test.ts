@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { openVaultDb, type VaultDb } from "./db.ts";
-import { addRegimenItemWithEvent, putCheckIn, saveProfile } from "./repo.ts";
+import { addRegimenItemWithEvent, patchProfile, putCheckIn, saveProfile, ValidationError } from "./repo.ts";
 import { getLastBackup, getLatestEntryAt, setLastBackup } from "./vaultMeta.ts";
 import { readRawSnapshot } from "./emergency.ts";
 import { checkIn, cd, event, freshDeps, item, profile } from "./helpers.testutil.ts";
@@ -74,5 +74,29 @@ describe("storage (M4 emergency read for the VersionError recovery screen)", () 
       r.onsuccess = () => (r.result.close(), resolve());
     });
     expect(await readRawSnapshot({ indexedDB: deps.indexedDB })).toEqual({ profile: null, regimenItems: [], doseEvents: [], checkIns: [] });
+  });
+});
+
+describe("storage (M4 profile writes: monotonic lastSeenAt, transactional patch)", () => {
+  it("saveProfile never moves lastSeenAt backwards (a stale full-profile save cannot extend the trial, ADR-006)", async () => {
+    const db = track(openVaultDb({ deps: freshDeps() }));
+    await saveProfile(db, profile({ lastSeenAt: "2026-12-20T10:00:00.000Z" }));
+    await saveProfile(db, profile({ lastSeenAt: "2026-12-11T10:00:00.000Z", locale: "en" }));
+    const p = await db.profile.get("singleton");
+    expect(p?.lastSeenAt).toBe("2026-12-20T10:00:00.000Z");
+    expect(p?.locale).toBe("en");
+    await saveProfile(db, profile({ lastSeenAt: "2026-12-21T10:00:00.000Z" }));
+    expect((await db.profile.get("singleton"))?.lastSeenAt).toBe("2026-12-21T10:00:00.000Z");
+  });
+  it("patchProfile is a validated read-modify-write on the CURRENT row (other fields untouched)", async () => {
+    const db = track(openVaultDb({ deps: freshDeps() }));
+    expect(await patchProfile(db, (p) => p)).toBeNull(); // no profile yet: nothing written
+    await saveProfile(db, profile({ priorLabNotes: "keep me" }));
+    const next = await patchProfile(db, (p) => ({ ...p, pinHash: "pin1:a:b" }));
+    expect(next).toMatchObject({ pinHash: "pin1:a:b", priorLabNotes: "keep me" });
+    await patchProfile(db, ({ pinHash: _drop, ...rest }) => rest);
+    expect(await db.profile.get("singleton")).not.toHaveProperty("pinHash");
+    await expect(patchProfile(db, (p) => ({ ...p, locale: "fr" as never }))).rejects.toBeInstanceOf(ValidationError);
+    expect((await db.profile.get("singleton"))?.locale).toBe("he");
   });
 });
