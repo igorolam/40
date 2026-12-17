@@ -109,3 +109,33 @@ Recorded verbatim in intent; they refine, never silently rewrite, the ADRs above
 - **CI:** `pnpm install --frozen-lockfile --ignore-scripts`; native binaries (esbuild, lightningcss, tailwind oxide, rollup) arrive via `optionalDependencies`, not install scripts; Playwright browsers are fetched by an explicit `playwright install` step, not by an install script.
 - **Bundle baseline:** measured with `size-limit` (gzip) and logged below.
 - **Clinical sources:** remain `verificationStatus: "unverified"` until M1/Ring 1 clinician sign-off.
+
+## M0 evidence (verified commit `a04d093`, 2026-12-17)
+
+**CSP spike (ADR-001 verification, G0-7)** — shipped header in `apps/web-app/public/_headers`:
+`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'`
+| Question | Result (Chromium 1.63.0, empirical) |
+|---|---|
+| Is `style-src 'unsafe-inline'` needed? | **No — removed.** Tailwind v4 emits an external CSS file; React boot screen uses classes only. Boot: 0 violations. Positive controls: injected `<style>` and `style=""` attribute are blocked. **Constraint for M1+:** no inline `style=` props; use classes/CSS variables (dynamic values via `setProperty` from script are allowed by CSSOM). |
+| Is `connect-src blob:` needed? | **No — removed.** `fetch(blobUrl)` IS blocked without it (proven), but `<a download href=blob:>` is not governed by `connect-src` (proven: download fires, 0 violations). **Rule for M3:** download PDFs via anchor; never `fetch()` a blob URL. If the PDF engine ever must, re-add `blob:` to `connect-src` with a new ADR note. |
+| `img-src data: blob:` | Kept as written in ADR-001 (not exercised at boot; M3 PDF preview may need `blob:`). Re-evaluate in M3. |
+| `data:` fonts/images | Vite `assetsInlineLimit: 0` so nothing is inlined as `data:` (would violate `font-src`). |
+| `sw.js` | Same CSP header delivered on `/sw.js` (asserted equal to document CSP). `injectRegister: 'script'` → external `registerSW.js`; no inline script anywhere. |
+SDD §10 and ADR-001 text list `'unsafe-inline'`/`blob:` as "retained only if proven necessary" — the spike proves neither is; the header above is authoritative. No ADR wording was edited.
+
+**Bundle baseline (G0-9, `size-limit`, gzip):** initial JS **68.35 kB** (limit 180 kB). Raw JS 220.7 kB, CSS 8.3 kB (2.7 kB gz), 4 WOFF2 = 34.4 kB, total `dist` 288 kB, 16 precache entries. Fonts are not counted in the JS budget per SDD §12.
+
+**Toolchain notes**
+- TypeScript pinned to **5.9.3**: `typescript-eslint@8.76` throws "does not support TS 7.0" (latest `typescript` resolves to 7.0.2). Revisit when typescript-eslint supports TS 7.
+- Tailwind v4 (`@tailwindcss/vite` 4.3.5), Vite 8.4.4, `vite-plugin-pwa` 2.0.0, React 19.3.1, Zod 4.6.7, Vitest 5.1.2, ESLint 10.17.
+- `--ignore-scripts` compatibility: clean-room `rm -rf node_modules && pnpm install --frozen-lockfile --ignore-scripts` followed by build, size, unit and 12 e2e tests all exit 0. esbuild/rollup/lightningcss/oxide binaries come from `optionalDependencies`; Playwright needs the explicit `playwright install` step in CI (not runnable here: browser CDN not allow-listed; local Chromium rev 1243 matches Playwright 1.63.0).
+- Fonts: `@fontsource/heebo@5.3.1`; four WOFF2 faces with `unicode-range` (hebrew/latin × 400/700). Static TTF subset regenerated via `fontTools` (`TTFont(woff2).flavor=None` → `fontTools.merge` of latin+hebrew): `Heebo-Regular-subset.ttf` 32.6 kB, `Heebo-Bold-subset.ttf` 32.9 kB, 320 glyphs incl. Hebrew, niqqud, `₪`.
+- Dark tokens: accent `#8FB09E`, clay text `#D98C77` (6.70 / 6.02), muted `#B8B2A7`, input border `#8A857B`; asserted by `tokens.contrast.test.ts` (26 tests) and axe.
+- Brand guard: `assertBrandAllowed` + dist scan for `example.invalid`; verified by a real `vite build` in `test:brand-guard`.
+- State validator derives milestone status; new status `ci_pending` = all gates passed locally but `evidence.engines.pendingCi` is non-empty.
+
+**Not verified / open (honest list)**
+1. **GitHub Actions has never run**: run 50080718026 was rejected before starting ("recent account payments have failed or your spending limit needs to be increased"). Firefox + WebKit e2e, `playwright install`, and the in-CI gitleaks step are therefore unverified; M0 status is `ci_pending`, not `passed`. WebKit on Linux is not iOS Safari regardless (`manual_pending_m6`).
+2. Placeholder PWA icons (solid sage disc); real icons at brand wiring.
+3. `boot.*` copy is placeholder; not covered by the M2 copy-audit yet.
+4. Dependabot was enabled by `.github/dependabot.yml` and opened its own update runs on this branch; review before merging any of its PRs (lockfile must stay `--ignore-scripts`-clean).

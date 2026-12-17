@@ -169,13 +169,13 @@ Bottom tabs (max 4): `Today | HRT | Doctor Report | Vault`. Onboarding is a flow
 ## 10. Security headers & CSP (ADR-001)
 `apps/web-app` (all documents and `sw.js`):
 ```
-Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'self';
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'
 Referrer-Policy: no-referrer
 X-Content-Type-Options: nosniff
 Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
 Cache-Control: no-cache            (index.html, sw.js only)
 ```
-- `blob:` and `'unsafe-inline'` are retained only if the M0 spike proves them necessary; the outcome is logged in `DECISIONS.md`.
+- M0 spike outcome (verified, see `DECISIONS.md` "M0 evidence"): `'unsafe-inline'` (style-src) and `blob:` (connect-src) are NOT needed and are removed. Downloads use `<a download href=blob:>`; never `fetch()` a blob URL.
 - Drive sync (flagged off) requires a separate, verified CSP variant before enabling.
 
 ## 11. STRIDE threat model

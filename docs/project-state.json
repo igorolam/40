@@ -6,162 +6,240 @@
     {
       "id": "M0",
       "title": "Scaffold, CSP spike, BrandConfig, calm tokens, local fonts, i18n RTL/LTR, PWA, CI",
-      "status": "pending",
+      "status": "ci_pending",
       "gates": [
         {
           "id": "G0-1",
           "check": "Workspace typecheck: 0 errors (strict + noUncheckedIndexedAccess)",
           "command": "pnpm -r exec tsc --noEmit",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "a04d093",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T14:52:36Z",
+            "notes": "pnpm -r exec tsc --noEmit -> exit 0 (TS 5.9.3; negative control: injected type error and noUncheckedIndexedAccess error both reported)"
           }
         },
         {
           "id": "G0-2",
           "check": "ESLint clean incl. react/no-danger, innerHTML/eval bans, physical-direction Tailwind ban",
           "command": "pnpm lint",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "a04d093",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T14:52:36Z",
+            "notes": "pnpm lint (eslint --max-warnings 0) -> exit 0; negative control: ml-4 added to App.tsx -> calm/no-physical-direction error, exit 1"
           }
         },
         {
           "id": "G0-3",
           "check": "Lint rule self-test: fixture with ml-4 / dangerouslySetInnerHTML fails lint",
           "command": "pnpm test:lint-rules",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "a04d093",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T14:52:36Z",
+            "notes": "pnpm test:lint-rules -> 27/27 (21 negative fixtures incl. clsx/cn/twMerge/cva-style calls, template literals, class-named vars; 5 positive fixtures incl. left-1/2 allowlist)"
           }
         },
         {
           "id": "G0-4",
           "check": "0 cross-origin requests on boot (Playwright)",
           "command": "pnpm e2e --grep @network",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "a04d093",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T14:52:36Z",
+            "notes": "pnpm e2e --grep @network: every request (incl. reload, SW, 4 WOFF2) on app origin; 0 foreign",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G0-5",
           "check": "390x844 HE RTL + EN LTR render without horizontal overflow",
           "command": "pnpm e2e --grep @layout",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "a04d093",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T14:52:36Z",
+            "notes": "pnpm e2e --grep @layout: he/rtl + en/ltr no overflow at 390x844, 48px targets, Heebo applied, layout mirrors",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G0-6",
           "check": "PWA: valid manifest, active SW, offline reload succeeds",
           "command": "pnpm e2e --grep @pwa",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "a04d093",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T14:52:36Z",
+            "notes": "pnpm e2e --grep @pwa: manifest fields+icons, SW activated, controller, offline reload renders shell",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G0-7",
           "check": "CSP delivered as HTTP header (incl. sw.js); no CSP violations on boot; blob: necessity decided",
           "command": "pnpm e2e --grep @csp",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "a04d093",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T14:52:36Z",
+            "notes": "pnpm e2e --grep @csp: CSP HTTP header on document and sw.js, 0 securitypolicyviolation + 0 console CSP errors; spike: no 'unsafe-inline', no connect-src blob: (positive controls prove enforcement); blob: decision in DECISIONS.md",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G0-8",
           "check": "index.html and sw.js served with Cache-Control: no-cache",
           "command": "pnpm e2e --grep @headers",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "a04d093",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T14:52:36Z",
+            "notes": "pnpm e2e --grep @headers: / /index.html /sw.js /registerSW.js /manifest.webmanifest = no-cache; /assets/* immutable",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         },
         {
           "id": "G0-9",
           "check": "size-limit: initial gzipped JS <= 180 KB (baseline logged in DECISIONS.md)",
           "command": "pnpm size",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "a04d093",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T14:52:36Z",
+            "notes": "pnpm size -> 68.35 kB gzipped (limit 180 kB); baseline logged in DECISIONS.md"
           }
         },
         {
           "id": "G0-10",
           "check": "Placeholder-brand guard fails production build unless ALLOW_PLACEHOLDER_BRAND=true",
           "command": "pnpm test:brand-guard",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "a04d093",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T14:52:36Z",
+            "notes": "pnpm test:brand-guard -> 5/5 incl. real `vite build`: fails without ALLOW_PLACEHOLDER_BRAND, succeeds with it"
           }
         },
         {
           "id": "G0-11",
           "check": "gitleaks clean; Actions pinned by SHA; frozen lockfile with --ignore-scripts",
           "command": "CI workflow",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "a04d093",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T14:52:36Z",
+            "notes": "Local: gitleaks 8.30.1 history+dir scan clean; ciHygiene tests (every uses: = 40-char SHA, --frozen-lockfile --ignore-scripts, least-privilege); clean-room `rm -rf node_modules && pnpm install --frozen-lockfile --ignore-scripts` + full pipeline exit 0. NOT VERIFIED: the GitHub Actions run itself (run 50080718026 not started: account billing/spending limit) and the `playwright install` step",
+            "engines": {
+              "verified": [
+                "local gitleaks",
+                "local pin/hygiene tests",
+                "local clean frozen install"
+              ],
+              "pendingCi": [
+                "github-actions run (blocked by account billing)",
+                "playwright install step"
+              ]
+            }
           }
         },
         {
           "id": "G0-12",
           "check": "project-state.json schema validator rejects passed:true without evidence",
           "command": "pnpm test:state-schema",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "a04d093",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T14:52:36Z",
+            "notes": "pnpm test:state-schema -> 16/16; passed:true + null evidence rejected; also rejects status/passed mismatch, hand-set milestone status, scope-lock breach"
           }
         },
         {
           "id": "G0-13",
           "check": "axe-core: 0 serious/critical violations on boot screen, light + dark",
           "command": "pnpm e2e --grep @a11y",
-          "status": "pending",
-          "passed": false,
+          "status": "passed",
+          "passed": true,
           "evidence": {
-            "commitSha": null,
+            "commitSha": "a04d093",
             "ciRunUrl": null,
-            "verifiedAt": null
+            "verifiedAt": "2026-12-17T14:52:36Z",
+            "notes": "pnpm e2e --grep @a11y: axe wcag2a/aa/21/22aa + best-practice, 0 serious/critical, light+dark x he+en; mutation control: dark clay #6A4036 -> axe color-contrast failure",
+            "engines": {
+              "verified": [
+                "chromium (Playwright 1.63.0, local headless, 390x844)"
+              ],
+              "pendingCi": [
+                "firefox",
+                "webkit"
+              ]
+            }
           }
         }
       ]
