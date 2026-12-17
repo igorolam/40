@@ -1,0 +1,83 @@
+# Architecture Decision Records
+
+Status legend: **Accepted** · **Draft** (pending a named spike/decision) · **Superseded**.
+ADR text below is the founder-approved wording, recorded verbatim. Agent verification notes are kept separately at the end and never silently change an ADR.
+
+---
+
+## ADR-001 — Strict Origin & Privacy Isolation
+**Status:** Accepted
+
+Separate `apps/landing` and `apps/web-app` onto distinct origins. Zero analytics SDKs, ad pixels, telemetry, or external CDN fonts inside `apps/web-app`. Serve HTTP security headers via hosting `_headers`/`vercel.json` (never `<meta>` for `frame-ancestors`):
+
+```
+default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'self';
+```
+
+(verify `blob:` necessity during M0 spike; enforce `0` cross-origin requests via Playwright). Use `vite-plugin-pwa` with `injectRegister: 'script'` (never `'inline'`) and apply CSP header to `sw.js`.
+
+## ADR-002 — Local-First Storage & Expand/Contract Migrations
+**Status:** Accepted
+
+Keep `packages/core` 100% pure TypeScript (zero browser/IndexedDB deps). Isolate Dexie IndexedDB layer in `packages/storage` (unit-tested via `fake-indexeddb`, E2E-tested in real browser IndexedDB). Explicitly document that IndexedDB is NOT encrypted at-rest. All schema migrations must be strictly additive (Expand/Contract) to prevent Dexie `VersionError` during `< 60s` hosting rollbacks; add a graceful `VersionError` recovery UI. Serve `index.html` and `sw.js` with `Cache-Control: no-cache` so rollbacks propagate immediately on reload.
+
+## ADR-003 — Cryptography, `.enc` Vault & PIN Honesty
+**Status:** Accepted
+
+Exported `.enc` backups use a versioned JSON/binary envelope `{ magic: "QLV1", version: 1, kdf: "PBKDF2-SHA256", iterations: 600000, saltB64, ivB64, ciphertextB64 }` with `AES-256-GCM` where the header metadata is bound as **AAD**. Restore is strictly atomic: decrypt -> check max size (`<= 10 MB`) -> validate with Zod `.strict()` -> commit to IndexedDB only after full validation passes. Explicitly state in ADR and UI that the optional 4-digit PIN is a casual visual privacy screen (shoulder-surfing lock), NOT cryptographic encryption. Exclude `pinHash` and `licenseToken` from all exports (JSON/CSV/`.enc`).
+
+## ADR-004 — Client-Side A4 PDF Engine
+**Status:** Draft — pending M3 Spike
+
+Must run 100% client-side offline in `< 1.5s`, producing a measurable downloadable 1-page A4 PDF (`210mm x 297mm`) with clean Hebrew RTL + mixed LTR tokens (`<bdi dir="ltr">` / BiDi visual ordering) and bundled TTF/OTF subset fonts (verify `fontkit` TTF/OTF compatibility; do not assume WOFF2 support). M3 starts with a dedicated spike benchmarking `pdf-lib` + `fontkit` + `bidi-js` vs `@react-pdf/renderer` (with `@media print` kept as fallback only, since `window.print()` cannot be programmatically page-counted or timed without OS print dialog). Finalize ADR-004 after M3 visual + stress inspection.
+
+## ADR-005 — Non-Diagnostic Clinical Guardrail & Regulatory Gate
+**Status:** Accepted (clinical sources pending verification — see notes)
+
+Strictly a personal factual log, never diagnostic or prescriptive. All clinical constants live in `packages/core/src/clinicalRules.ts` with source name, publication date, version, and URL (BMS May 2026 unscheduled bleeding & progestogens guidance; Australasian Menopause Society [AMS] 2025 Symptom Score Card 0–3 severity tiers [explicitly NOT Aging Males' Symptoms; use plain non-copyrighted severity labels]; NICE NG23 3-month review; Maccabi Health Services Aug 2026 menopause consultation guide). Every user-facing clinical string is locked by snapshot tests and requires **clinician sign-off + legal SaMD/Israeli Privacy Amendment 13 review before Ring 2**. Include a static general safety footer ("Consult your clinician for any unexpected or concerning bleeding").
+
+## ADR-006 — Offline-First Licensing & Trial Trade-Offs
+**Status:** Accepted
+
+Use `@noble/ed25519` (audited, cross-browser including older iOS Safari). Canonical sorted-key UTF-8 payload: `{ v: 1, kid: "k1", tier: "paid" | "open_door", issuedAt: "YYYY-MM-DD" }`. Support key rotation via `PUBLIC_KEYS: Record<string, string>` keyed by `kid`. Pass activation tokens via URL fragment (`#license=`) ONLY — never query strings — and clear immediately with `history.replaceState`. Document explicitly that offline licenses cannot be remotely revoked (including after refund). Track `trialStartedAt` alongside a monotonic `lastSeenAt` so rolling the device clock backward cannot extend the 14-day trial; on `.enc` restore, keep the earliest `trialStartedAt` while preserving valid license status. Daily logging and all data exports remain permanently free after day 14.
+
+## ADR-007 — Deferred Brand, Origin, Payment & Drive Abstraction
+**Status:** Accepted
+
+As specified in the deferred decisions (see `CLAUDE.md` and `docs/RENAME_AND_WIRE_CHECKLIST.md`), including production build guards against placeholders and mock adapters, and origin-freeze rule prior to Ring 1:
+- Brand/domain centralized in `packages/core/src/brandConfig.ts` (`isPlaceholder: true`, RFC 2606 `example.invalid` origins); CI fails production builds containing `isPlaceholder: true` or `example.invalid` unless `ALLOW_PLACEHOLDER_BRAND=true` (staging/preview only).
+- Origin is data identity: production origin frozen before Ring 1, or guided `.enc` export → import migration.
+- `PaymentWebhookAdapter` (`verifySignature(rawBody, headers, secret)`, `parsePurchaseEvent(payload)`) and `LicenseDeliveryAdapter` (`deliver(buyerEmail, token, tier)`); `mockAdapter.ts` / `mockDelivery.ts` refused at build time and runtime when `ENVIRONMENT === 'production'`; offline CLI `scripts/issue-license.ts`; landing `checkoutMode: 'license_only' | 'external_checkout' | 'prelaunch_free'` (default `'license_only'`).
+- `enableDriveSync: false` by default; `BackupTransport` (`localEncFile` now, `googleDriveAppData` behind flag with mock tests); GIS CSP verified against official docs before enabling.
+
+## ADR-008 — Landing Analytics & Health-Ad Compliance
+**Status:** Draft — pending Founder decision before Ring 3
+
+Define allowed telemetry on `apps/landing` before launching paid ads (options: none / cookieless UTM-only / consented), ensuring strict compliance with health-ad policies and zero bleed into `apps/web-app`.
+
+---
+
+## Agent verification notes (Phase 0)
+
+These are findings, not decisions. Each requires founder action or verification in the named milestone.
+
+1. **Clinical sources unverified (ADR-005).** The agent has NOT verified the existence, dates, or content of: "BMS May 2026" guidance, "AMS 2025 Symptom Score Card", "Maccabi Aug 2026" guide. NICE NG23 exists, but the "3-month review" rule must be re-checked against the current NG23 text. The 180/90-day window constants are founder-supplied and must be traced to a cited source before `clinicalRules.ts` ships (M1). Until then each entry carries `verificationStatus: "unverified"`.
+2. **Contrast ratios — computed by the agent (WCAG 2.x relative-luminance formula, script run in Phase 0); must be re-verified with axe-core in M0/M2:**
+
+   | Foreground | Background | Ratio | Use allowed |
+   |---|---|---|---|
+   | `#9E4A38` Warm Clay (dark) | `#FAF8F5` | 5.68 | normal text |
+   | `#9E4A38` | `#F1EEE8` | 5.20 | normal text |
+   | `#B36350` Warm Clay | `#FAF8F5` | 4.11 | large text / icons only |
+   | `#7A736A` input border | `#FAF8F5` | 4.41 | non-text UI (≥3:1) |
+   | `#7A736A` | `#F1EEE8` | 4.04 | non-text UI (≥3:1) |
+   | `#E2DDD3` Sand Border | `#FAF8F5` | 1.28 | decorative only |
+   | `#4F6D5D` Calm Sage | `#FAF8F5` | 5.39 | normal text |
+   | `#FFFFFF` | `#4F6D5D` / `#3E584A` | 5.71 / 7.78 | button text |
+   | `#5C625F` Muted Slate | `#FAF8F5` / `#F1EEE8` | 5.88 / 5.39 | normal text |
+   | `#EBE7DF` | `#171918` / `#202321` | 14.33 / 12.86 | normal text |
+   | **`#4F6D5D` Calm Sage** | **`#171918` / `#202321`** | **3.09 / 2.78** | **FAILS as text in Warm Dark Mode** |
+
+   **Gap:** the palette defines no dark-mode accent. Candidate (agent-proposed, needs founder design approval): `#8FB09E` → 7.46 on `#171918`, 6.70 on `#202321`.
+3. **`style-src 'unsafe-inline'` (ADR-001)** weakens CSP. M0 spike should test whether Tailwind v4 build output + React runtime need it; remove if not required.
+4. **`.gitignore`** additionally ignores `*.enc` (real user backups) except `**/fixtures/**/*.enc`, plus Stryker/Playwright blob artifacts.

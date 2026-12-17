@@ -1,0 +1,40 @@
+# --- Secrets (never commit) ---
+.env*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.pfx
+*.p12
+ed25519*private*
+
+# --- Wrangler / Cloudflare local state ---
+.wrangler/
+
+# --- Dependencies & builds ---
+node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
+
+# --- Test & coverage artifacts ---
+coverage/
+reports/mutation/
+.stryker-tmp/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# --- User data that must never be committed (real backups/exports) ---
+*.enc
+!**/fixtures/**/*.enc
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json

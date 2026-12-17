@@ -1,0 +1,932 @@
+{
+  "schemaVersion": 1,
+  "activeMilestone": "M0",
+  "milestoneStatusRule": "A milestone is passed only when every gate has status 'passed', passed:true, and non-null evidence.commitSha + evidence.verifiedAt. Derived, never set manually.",
+  "milestones": [
+    {
+      "id": "M0",
+      "title": "Scaffold, CSP spike, BrandConfig, calm tokens, local fonts, i18n RTL/LTR, PWA, CI",
+      "status": "pending",
+      "gates": [
+        {
+          "id": "G0-1",
+          "check": "Workspace typecheck: 0 errors (strict + noUncheckedIndexedAccess)",
+          "command": "pnpm -r exec tsc --noEmit",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G0-2",
+          "check": "ESLint clean incl. react/no-danger, innerHTML/eval bans, physical-direction Tailwind ban",
+          "command": "pnpm lint",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G0-3",
+          "check": "Lint rule self-test: fixture with ml-4 / dangerouslySetInnerHTML fails lint",
+          "command": "pnpm test:lint-rules",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G0-4",
+          "check": "0 cross-origin requests on boot (Playwright)",
+          "command": "pnpm e2e --grep @network",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G0-5",
+          "check": "390x844 HE RTL + EN LTR render without horizontal overflow",
+          "command": "pnpm e2e --grep @layout",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G0-6",
+          "check": "PWA: valid manifest, active SW, offline reload succeeds",
+          "command": "pnpm e2e --grep @pwa",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G0-7",
+          "check": "CSP delivered as HTTP header (incl. sw.js); no CSP violations on boot; blob: necessity decided",
+          "command": "pnpm e2e --grep @csp",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G0-8",
+          "check": "index.html and sw.js served with Cache-Control: no-cache",
+          "command": "pnpm e2e --grep @headers",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G0-9",
+          "check": "size-limit: initial gzipped JS <= 180 KB (baseline logged in DECISIONS.md)",
+          "command": "pnpm size",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G0-10",
+          "check": "Placeholder-brand guard fails production build unless ALLOW_PLACEHOLDER_BRAND=true",
+          "command": "pnpm test:brand-guard",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G0-11",
+          "check": "gitleaks clean; Actions pinned by SHA; frozen lockfile with --ignore-scripts",
+          "command": "CI workflow",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G0-12",
+          "check": "project-state.json schema validator rejects passed:true without evidence",
+          "command": "pnpm test:state-schema",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G0-13",
+          "check": "axe-core: 0 serious/critical violations on boot screen, light + dark",
+          "command": "pnpm e2e --grep @a11y",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "M1",
+      "title": "Pure TDD domain core, clinical engine, storage, vault, license verifier",
+      "status": "pending",
+      "gates": [
+        {
+          "id": "G1-1",
+          "check": "packages/core branch coverage >= 95% (explicit exclusion list)",
+          "command": "pnpm --filter core test --coverage",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-2",
+          "check": "Stryker mutation testing on clinicalEngine.ts (threshold recorded in DECISIONS.md)",
+          "command": "pnpm --filter core mutation",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-3",
+          "check": "fast-check property tests: civil dates & clinical windows",
+          "command": "pnpm --filter core test --grep property",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-4",
+          "check": "Vitest TZ matrix passes: Asia/Jerusalem, America/Los_Angeles, Pacific/Auckland, UTC",
+          "command": "pnpm test:tz-matrix",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-5",
+          "check": "DST transitions (Israel Mar/Oct) never shift civil dates",
+          "command": "pnpm --filter core test --grep dst",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-6",
+          "check": "Rational doses exact: 3/2 pumps, 1/8 and 1/10 tube",
+          "command": "pnpm --filter core test --grep dose",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-7",
+          "check": "Event-sourced regimen: derived current dose; voidsEventId/correctsEventId honored",
+          "command": "pnpm --filter core test --grep events",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-8",
+          "check": "Window boundaries: day 90 within / 91 beyond; day 180 within / 181 beyond",
+          "command": "pnpm --filter core test --grep windows",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-9",
+          "check": "Clock reset only by estrogen/progestogen events; stop->restart starts fresh 180d clock",
+          "command": "pnpm --filter core test --grep clock",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-10",
+          "check": "hasUterus=false hides progestogen mapping; hormonal contraception suppresses HRT window flags",
+          "command": "pnpm --filter core test --grep context",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-11",
+          "check": "Clinical strings snapshot-locked; every clinicalRules entry has source metadata",
+          "command": "pnpm --filter core test --grep clinical-strings",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-12",
+          "check": "Vault: wrong password, 1-bit ciphertext/tag/header(AAD) tamper rejected; no plaintext leak",
+          "command": "pnpm --filter core test --grep vault",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-13",
+          "check": "Restore atomic: >10 MB rejected; Zod .strict() failure leaves DB untouched",
+          "command": "pnpm --filter storage test --grep restore",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-14",
+          "check": "Ed25519: valid paid/open_door accepted; 1-bit tamper, unknown kid rejected",
+          "command": "pnpm --filter core test --grep license",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-15",
+          "check": "Trial: clock rollback cannot extend; restore keeps earliest trialStartedAt",
+          "command": "pnpm --filter core test --grep trial",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-16",
+          "check": "CSV formula-injection escaping",
+          "command": "pnpm --filter core test --grep csv",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-17",
+          "check": "freeNote 280 grapheme limit via Intl.Segmenter",
+          "command": "pnpm --filter core test --grep grapheme",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-18",
+          "check": "500-day summary median < 50 ms",
+          "command": "pnpm --filter core bench",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G1-19",
+          "check": "Storage: fake-indexeddb unit tests; additive-migration test",
+          "command": "pnpm --filter storage test",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "Onboarding, 5-second check-in, HRT manager UI",
+      "status": "pending",
+      "gates": [
+        {
+          "id": "G2-1",
+          "check": "390x844: daily check-in completed in <= 5 taps",
+          "command": "pnpm e2e --grep @checkin",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G2-2",
+          "check": "'Not on HRT yet' mode hides HRT clutter",
+          "command": "pnpm e2e --grep @gentle-mode",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G2-3",
+          "check": "Dose-change wizard appends DoseChangeEvent; history intact",
+          "command": "pnpm e2e --grep @dose-wizard",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G2-4",
+          "check": "Full flow persists after reload with context.setOffline(true)",
+          "command": "pnpm e2e --grep @offline",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G2-5",
+          "check": "Pending writes flushed on visibilitychange/pagehide; QuotaExceededError handled calmly",
+          "command": "pnpm e2e --grep @autosave",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G2-6",
+          "check": "Multi-tab versionchange handled; VersionError recovery UI shown",
+          "command": "pnpm e2e --grep @versionchange",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G2-7",
+          "check": "axe-core 0 serious/critical violations + keyboard navigation, light + dark",
+          "command": "pnpm e2e --grep @a11y",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G2-8",
+          "check": "Copy-audit test over he.json/en.json passes",
+          "command": "pnpm test:copy-audit",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G2-9",
+          "check": "Midnight rollover refreshes 'Today'",
+          "command": "pnpm e2e --grep @midnight",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Client-side 1-page A4 clinical PDF (HE + EN)",
+      "status": "pending",
+      "gates": [
+        {
+          "id": "G3-1",
+          "check": "Engine spike report recorded; ADR-004 finalized",
+          "command": "docs/DECISIONS.md review",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G3-2",
+          "check": "Visual inspection: Hebrew BiDi + mixed HE/EN tokens correct (manual, screenshots attached)",
+          "command": "manual",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G3-3",
+          "check": "90 days + 3 HRT products -> exactly 1 A4 page (210x297mm) in < 1.5 s offline",
+          "command": "pnpm e2e --grep @pdf",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G3-4",
+          "check": "Max-length stress dataset still renders exactly 1 page",
+          "command": "pnpm e2e --grep @pdf-stress",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G3-5",
+          "check": "Non-diagnostic disclaimer + safety footer + factual bleeding table present",
+          "command": "pnpm e2e --grep @pdf-content",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G3-6",
+          "check": "Black-and-white print contrast acceptable (manual on-screen grayscale check; physical print in M6)",
+          "command": "manual",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "M4",
+      "title": "Privacy vault, resilience & offline licensing",
+      "status": "pending",
+      "gates": [
+        {
+          "id": "G4-1",
+          "check": "Best-effort network counter + securitypolicyviolation listener; airplane-mode guide present",
+          "command": "pnpm e2e --grep @counter",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G4-2",
+          "check": "navigator.storage.persist() invoked and real result shown",
+          "command": "pnpm e2e --grep @persist",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G4-3",
+          "check": "Optional PIN + blur on visibilitychange; UI states it is not encryption",
+          "command": "pnpm e2e --grep @pin",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G4-4",
+          "check": "Seed 90d -> export .enc -> wipe -> restore -> 100% field equality",
+          "command": "pnpm e2e --grep @vault-cycle",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G4-5",
+          "check": "Exports exclude pinHash and licenseToken",
+          "command": "pnpm e2e --grep @export-redaction",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G4-6",
+          "check": "Mock-clock day 15: logging + JSON/CSV/.enc export still free; new PDF gated",
+          "command": "pnpm e2e --grep @trial-gate",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G4-7",
+          "check": "Valid fragment token (paid + open_door) unlocks offline; token stripped via replaceState; invalid rejected",
+          "command": "pnpm e2e --grep @license",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G4-8",
+          "check": "XSS payloads render as inert text in UI and PDF",
+          "command": "pnpm e2e --grep @xss",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "M5",
+      "title": "Isolated landing, interactive PDF preview, license Worker",
+      "status": "pending",
+      "gates": [
+        {
+          "id": "G5-1",
+          "check": "Landing Lighthouse mobile (median of 3) >= 95 in all 4 categories; LCP <= 2.0s, TBT <= 150ms, CLS <= 0.05",
+          "command": "pnpm --filter landing lhci",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G5-2",
+          "check": "Interactive sample PDF preview works without login",
+          "command": "pnpm --filter landing e2e",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G5-3",
+          "check": "Worker: invalid HMAC -> 401; stale timestamp (> 5 min) rejected",
+          "command": "pnpm --filter license-issuer test",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G5-4",
+          "check": "Worker: duplicate eventId idempotent via D1 UNIQUE(event_id)",
+          "command": "pnpm --filter license-issuer test --grep idempotency",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G5-5",
+          "check": "Worker: mock adapters refused in production build AND runtime",
+          "command": "pnpm --filter license-issuer test --grep prod-guard",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G5-6",
+          "check": "E2E: valid webhook -> token minted -> delivered (mock) -> activates in web-app via #license=",
+          "command": "pnpm e2e --grep @purchase-flow",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G5-7",
+          "check": "No PII (buyerEmail) in Worker logs",
+          "command": "pnpm --filter license-issuer test --grep pii",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G5-8",
+          "check": "0 trackers/pixels in web-app bundle (static scan)",
+          "command": "pnpm test:bundle-scan",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G5-9",
+          "check": "RENAME_AND_WIRE_CHECKLIST.md verified complete",
+          "command": "manual review",
+          "status": "pending",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "M6",
+      "title": "Real-device PVT & launch runbook verification",
+      "status": "pending",
+      "gates": [
+        {
+          "id": "G6-1",
+          "check": "iOS Safari: Add to Home Screen, Safari-tab vs PWA storage isolation documented",
+          "command": "manual_pending_m6",
+          "status": "manual_pending_m6",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G6-2",
+          "check": "iOS: persist() behavior and history-clear -> .enc restore",
+          "command": "manual_pending_m6",
+          "status": "manual_pending_m6",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G6-3",
+          "check": "iOS: airplane mode full flow",
+          "command": "manual_pending_m6",
+          "status": "manual_pending_m6",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G6-4",
+          "check": "Physical black-and-white print of PDF",
+          "command": "manual_pending_m6",
+          "status": "manual_pending_m6",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G6-5",
+          "check": "Android Chrome: install, offline, .enc restore, print",
+          "command": "manual_pending_m6",
+          "status": "manual_pending_m6",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G6-6",
+          "check": "60-second clinician readability review completed",
+          "command": "manual_pending_m6",
+          "status": "manual_pending_m6",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G6-7",
+          "check": "< 60s hosting rollback rehearsed; client propagation verified",
+          "command": "manual_pending_m6",
+          "status": "manual_pending_m6",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G6-8",
+          "check": "Clinician sign-off + legal SaMD / Amendment 13 review (gate for Ring 2)",
+          "command": "manual_pending_m6",
+          "status": "manual_pending_m6",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        },
+        {
+          "id": "G6-9",
+          "check": "Production origin frozen; placeholders removed; ADR-008 decided (gate for Ring 3)",
+          "command": "manual_pending_m6",
+          "status": "manual_pending_m6",
+          "passed": false,
+          "evidence": {
+            "commitSha": null,
+            "ciRunUrl": null,
+            "verifiedAt": null
+          }
+        }
+      ]
+    }
+  ]
+}
