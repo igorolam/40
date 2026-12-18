@@ -1,8 +1,14 @@
 [
   {
-    "name": "initial JS (gzip)",
-    "path": "dist/assets/*.js",
+    "name": "initial boot bundle: entry graph JS, excluding the lazy PDF chunk and fonts (gzip, M3-D6)",
+    "path": ["dist/assets/*.js", "!dist/assets/pdf-*.js"],
     "gzip": true,
     "limit": "180 kB"
+  },
+  {
+    "name": "lazy PDF chunk: engine + bundled Heebo TTF subset (gzip, M3-D6)",
+    "path": ["dist/assets/pdf-*.js", "dist/assets/*.ttf"],
+    "gzip": true,
+    "limit": "600 kB"
   }
 ]

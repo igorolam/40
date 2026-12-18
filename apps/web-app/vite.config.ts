@@ -69,7 +69,7 @@ export default defineConfig(({ command, mode }) => {
           ],
         },
         workbox: {
-          globPatterns: ["**/*.{js,css,html,woff2,png,webmanifest}"],
+          globPatterns: ["**/*.{js,css,html,woff2,ttf,png,webmanifest}"],
           navigateFallback: "index.html",
           cleanupOutdatedCaches: true,
           clientsClaim: true,
